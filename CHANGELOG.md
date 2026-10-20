@@ -1,0 +1,70 @@
+# Changelog
+
+Notable changes to this repository, newest first.
+Entries describe implemented behavior and its effect on users. Proposed work belongs
+in issues or planning documents.
+
+`Unreleased` tracks changes not yet assigned to a version, including changes already
+on `main`.
+
+## [Unreleased]
+
+### Changed
+
+- Regenerated `network_equipment.md` and added `network_equipment.xlsx` from the schema v10
+  inventory (snapshot 2026-10-20): one section/sheet per category for active products
+  with Legacy OPN, NVIDIA OPN, interfaces/cages, fabric and a product link column;
+  no-longer-for-sale LinkX items are excluded. The three legacy ConnectX adapters
+  stay in a separate section. Workbook opens with openpyxl; not checked in Excel.
+- Inventory schema v10: every inventory row (LinkX summaries, transceivers, AOC,
+  copper, switches, gateways, silicon photonics, DPUs, SuperNICs, adapters, UFM
+  appliances) now has `category`, `model`, `status`, `legacy_opn`, `part_numbers`,
+  `description` and a product `source_url`. Transceiver, AOC and copper rows carry
+  `fabric_compatibility` (IB/ETH/NVL) in the row, replacing the removed
+  `transceiver_fabric_compatibility` map and `transceiver_fields` list; this also
+  fixes eight XDR/Ethernet transceiver variants (MMS4C10, MMS4C11, MMS4A00, MMS4A50)
+  that were not found by the old lookup. Switches, gateways, DPUs, SuperNICs and
+  adapters list `module_interfaces` (cage type, count, speed, pluggable). All 72
+  LinkX summary rows (including 31 no-longer-for-sale) now include description,
+  URL and, where the ordering page lists them, OPNs and legacy OPNs. Switch OPNs
+  come from the SN2201, SN3420, SN4000 and SN5000 ordering pages (SN5600 is marked
+  `end_of_life` per its lifecycle column); BlueField-3 DPU/SuperNIC and
+  ConnectX-8/9 SuperNIC OPNs come from the hardware manuals. Limitations: SN6000,
+  Quantum-X800, QM9700, Skyway, MetroX-3, BlueField-4 and ConnectX-6/7 rows have no
+  published OPN in the sources and keep empty `part_numbers`; MMS4X90-NR is empty
+  because its ordering page lists another product's OPN; accessory fibers/QSA
+  adapters and many legacy products publish only model-style part numbers. Legacy
+  OPN is null where no legacy column exists. `module_interfaces` counts/speeds are
+  null where the manuals do not state them (for example QM9700 cage count, BlueField
+  port counts).
+
+### Fixed
+
+- Fixed the 2026-09-30 inventory refresh regression after adding the MMS4A50 IHS/RHS variants: catalog `summary` counters are now synchronized with canonical rows.
+
+### Added
+
+- 2026-10-12 inventory refresh (schema v9 unchanged): added the MMS4B10-XM IHS/TRO
+  OSFP-finned 1600G transceiver (OPN `980-9IAJ0-00XM01`, SMF, 500 m, Ethernet)
+  and the UFM Enterprise Gen 3.0 NDR appliance MUA960B (`920-9B020-00RA-0D0`).
+  Summary counters were checked against the rows by script.
+- Inventory schema v9 (commit `7b33a60`, 2026-10-05) adds required `status`,
+  `part_numbers` and `source_url` metadata to InfiniBand records,
+  `supported_speeds` to pluggable interface metadata, and the Skyway-3
+  InfiniBand-to-Ethernet gateway. The 2026-10-06 refresh (commit `9d0e3a1`)
+  added the UFM Cyber-AI Gen 4.5 appliance MUA975.
+
+## Maintaining this file
+
+- Update `Unreleased` in the same commit as each meaningful report page, catalog,
+  dataset, dependency, deployment, documentation or workflow change.
+- Use applicable categories: `Added`, `Changed`, `Fixed`, `Security`, `Deprecated`,
+  `Removed`. Omit empty categories and describe the user-visible effect concisely.
+- When recording a version, move the accumulated entries into a dated section and
+  leave `Unreleased` ready for subsequent changes. Documentation-only updates do not
+  require a version.
+- Preserve historical entries and dates. Correct factual errors explicitly; never
+  record planned features as completed or tests as passed unless they actually ran
+  successfully.
+
+[Unreleased]: https://github.com/pi4-dev/nvidia-networking/commits/main
