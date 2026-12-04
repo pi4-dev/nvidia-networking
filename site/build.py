@@ -398,6 +398,66 @@ def reports():
     return sorted(out, key=lambda r: r["date"], reverse=True)
 
 
+VALIDATOR = ROOT / "compatibility-validator"
+UNKNOWN_REASON = {
+    "product.endpoints": "no endpoint profile for this product",
+    "port.mode": "port modes not documented",
+    "port.capacity": "cage or module capacity not documented",
+    "port.connector": "connector family not documented",
+    "port.fabric": "fabric support not documented",
+    "port.pluggable": "pluggable status not documented",
+    "product.speed": "module rate not documented",
+    "port.mechanics": "OSFP shell (finned / flat-top) not documented",
+}
+
+
+def compatibility(prods):
+    """Host-port fit of active LinkX products, computed with compatibility-validator's own rules.
+
+    Needs the validator's dependencies (pydantic). Returns {"ok": False, "error": ...} when the
+    validator cannot load or rejects the catalog; the page then says so instead of guessing.
+    """
+    try:
+        sys.path.insert(0, str(VALIDATOR))
+        from app.catalog import LiveCatalog
+        from app.rules import evaluate
+        import logging
+        logging.getLogger("app.catalog").setLevel(logging.CRITICAL)
+        snap = LiveCatalog(ROOT / DATA, VALIDATOR / "data" / "device-profiles.json").get()
+    except Exception as e:  # missing dependency or catalog rejected by the validator
+        msg = f"{type(e).__name__}: {e}"
+        print(f"::warning::compatibility data unavailable ({msg})", file=sys.stderr)
+        return {"ok": False, "error": msg}
+    finally:
+        if sys.path and sys.path[0] == str(VALIDATOR):
+            sys.path.pop(0)
+    keys = {p["k"] for p in prods}
+
+    def item_key(item):
+        return f"{LINKX_CAT.get(item['category'], 'linkx')}|{item['model']}|{item.get('variant') or ''}"
+
+    items = [i for i in snap["interconnects"] if i.get("status") == "active" and item_key(i) in keys]
+    groups = []
+    for dev in snap["devices"]:
+        kind, model = dev["id"].split(":", 1)
+        dkey = f"{kind}|{model}" if f"{kind}|{model}" in keys else None
+        for g in dev.get("port_groups") or []:
+            if g.get("pluggable") is not True:
+                continue
+            fits, unconfirmed = [], []
+            for it in items:
+                v = evaluate(g, it)
+                if v["status"] in ("compatible", "conditional"):
+                    fits.append([item_key(it), v["status"], v.get("endpoint_id"), v.get("match_type")])
+                elif v["status"] == "unknown":
+                    codes = sorted({c["code"] for c in v["checks"] if c["state"] == "unknown" and c.get("required")})
+                    unconfirmed.append([item_key(it), [UNKNOWN_REASON.get(c, c) for c in codes]])
+            groups.append({"dev": dkey, "name": dev.get("model") or model, "kind": dev.get("kind") or kind,
+                           "label": g.get("label") or g["id"], "fabrics": g.get("fabrics") or [],
+                           "count": g.get("count"), "fits": fits, "unconfirmed": unconfirmed})
+    return {"ok": True, "revision": snap.get("revision"), "groups": groups}
+
+
 def main():
     d = json.loads((ROOT / DATA).read_text(encoding="utf-8"))
     prods = snapshot_products(d)
@@ -420,13 +480,15 @@ def main():
         "scopes": scopes,
         "speed_classes": SPEED_CLASSES,
         "products": prods,
+        "compat": compatibility(prods),
         "history": history(),
         "reports": reports(),
     }
     js = "window.INVENTORY = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
     OUT.write_text(js, encoding="utf-8")
     print(f"{OUT.relative_to(ROOT)}: snapshot {payload['snapshot']}, {len(prods)} records, "
-          f"{len(payload['history'])} snapshots in history, {len(payload['reports'])} reports")
+          f"{len(payload['history'])} snapshots in history, {len(payload['reports'])} reports, "
+          f"compatibility: " + (f"{len(payload['compat']['groups'])} port groups" if payload["compat"]["ok"] else "unavailable"))
 
 
 if __name__ == "__main__":

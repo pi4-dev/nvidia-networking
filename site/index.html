@@ -177,6 +177,22 @@ table.mx tr.tot td,table.mx tr.tot th{color:var(--muted);font-weight:600;backgro
 .activef{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px}
 .activef button{border:1px solid var(--brand);background:var(--brand-soft);color:var(--text);border-radius:999px;padding:2px 10px;font-size:12.5px;cursor:pointer}
 
+/* compatibility in product details */
+.fit{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+.fit h4{margin:0 0 2px;font-size:14px}
+.fit .hint{color:var(--faint);font-size:12px;margin:0 0 8px}
+.fg{margin:8px 0 10px}
+.fgl{font-weight:600;margin-bottom:4px}
+.fgl .fam{font-weight:400;margin-left:6px}
+.fitchip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:2px 8px;margin:0 6px 6px 0;font-size:12.5px;cursor:pointer;color:var(--text)}
+.fitchip:hover{border-color:var(--brand)}
+.fitchip span.s{font-size:11px;color:var(--warn)}
+.fitchip span.s.ok{color:var(--ok)}
+.fitchip.static{cursor:default}
+.fit details{margin-top:2px;color:var(--muted)}
+.fit summary{cursor:pointer;font-size:12.5px}
+.fit details ul{margin:4px 0 0;padding-left:18px;font-size:12px}
+
 .notes{margin:0;padding:14px 16px 14px 34px;font-size:13.5px;color:var(--muted)}
 .notes li{margin:3px 0}
 .srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -242,7 +258,7 @@ footer{color:var(--faint);font-size:13px;padding:30px 0 40px;border-top:1px soli
 
   <section id="catalog">
     <h2>Catalog</h2>
-    <p class="lead">Search by model, family, OPN, interfaces and description. Click a row for details. Retired products (EoL, legacy, no longer for sale) are hidden by default; choose “All statuses” to show them. Filters can be shared as a link.</p>
+    <p class="lead">Search by model, family, OPN, interfaces and description. Click a row for details, including which LinkX modules and cables fit a device's ports (and which ports a module fits). Retired products (EoL, legacy, no longer for sale) are hidden by default; choose “All statuses” to show them. Filters can be shared as a link.</p>
     <div class="filters">
       <input type="search" id="q" placeholder="Search: e.g. SN5600, 900-9D3, OSFP, XDR, BlueField…" aria-label="Search the catalog">
       <select id="status" aria-label="Status">
@@ -479,6 +495,49 @@ const cmp = (a, b) => {
   return (va < vb ? -1 : va > vb ? 1 : a.model.localeCompare(b.model)) * state.dir;
 };
 const open = new Set();
+/* --- compatibility (host-port fit from compatibility-validator rules) --- */
+const C = D.compat || {ok: false};
+const byKey = Object.fromEntries(P.map(p => [p.k, p]));
+const fitName = k => { const p = byKey[k]; return p ? p.model + (p.family ? ` · ${p.family}` : "") : k; };
+const FIT_NOTE = `Computed with the compatibility-validator rules for one host port. “conditional”: cage, OSFP mechanics, fabric, port mode and capacity checks pass, but electrical lanes, lane rate or FEC are not documented — verify them. “not confirmed”: data needed for a check is missing, so no positive result is given. Check complete A-to-B links in <a href="${D.repo}/tree/main/compatibility-validator">compatibility-validator</a>.`;
+function fitHtml(p) {
+  const linkx = /transceivers|aoc|copper/.test(p.scope);
+  const isDev = !linkx && p.scope !== "eol";
+  if (!linkx && !isDev) return "";
+  if (!C.ok) return `<div class="fit"><h4>Compatibility</h4><p class="hint">Compatibility data is unavailable in this build.</p></div>`;
+  const chip = (k, st) => `<button class="fitchip" data-go="${esc(k)}">${esc(fitName(k))}<span class="s${st === "compatible" ? " ok" : ""}">${esc(st)}</span></button>`;
+  const unconf = (list, label) => list.length ? `<details><summary>${list.length} ${label} not confirmed — missing data</summary><ul>${list.map(([name, why]) => `<li>${name}${why.length ? ` <span class="fam">(${esc(why.join("; "))})</span>` : ""}</li>`).join("")}</ul></details>` : "";
+  if (isDev) {
+    const groups = C.groups.filter(g => g.dev === p.k);
+    if (!groups.length && /co-packaged|\bCPO\b/i.test(p.ifaces + " " + p.desc)) return `<div class="fit"><h4>Compatible LinkX modules and cables</h4><p class="hint">Fixed co-packaged optics ports — they take fiber cables directly, not pluggable LinkX modules or copper cables.</p></div>`;
+    if (!groups.length) return `<div class="fit"><h4>Compatible LinkX modules and cables</h4><p class="hint">No pluggable port profile in compatibility-validator for this product, so compatibility is unknown.</p></div>`;
+    return `<div class="fit"><h4>Compatible LinkX modules and cables</h4><p class="hint">${FIT_NOTE}</p>` + groups.map(g => {
+      const fits = g.fits.map(([k, st]) => chip(k, st)).join("");
+      return `<div class="fg"><div class="fgl">${esc(g.label)}<span class="fam">${esc(g.fabrics.map(f => FAB[f] || f).join(" / "))}</span></div>
+        ${fits || `<div class="fam">No active LinkX product passes the required checks for this port.</div>`}
+        ${unconf(g.unconfirmed.map(([k, why]) => [esc(fitName(k)), why]), "products")}</div>`;
+    }).join("") + `</div>`;
+  }
+  const fits = [], unc = [];
+  C.groups.forEach(g => {
+    const f = g.fits.find(x => x[0] === p.k); if (f) fits.push([g, f[1]]);
+    const u = g.unconfirmed.find(x => x[0] === p.k); if (u) unc.push([g, u[1]]);
+  });
+  const gName = g => `${g.name} — ${g.label}`;
+  const devChip = (g, st) => g.dev
+    ? `<button class="fitchip" data-go="${esc(g.dev)}">${esc(gName(g))}<span class="s${st === "compatible" ? " ok" : ""}">${esc(st)}</span></button>`
+    : `<span class="fitchip static" title="${esc(g.kind)}">${esc(gName(g))}<span class="s${st === "compatible" ? " ok" : ""}">${esc(st)}</span></span>`;
+  return `<div class="fit"><h4>Fits these device ports</h4><p class="hint">${FIT_NOTE}</p>
+    ${fits.length ? fits.map(([g, st]) => devChip(g, st)).join("") : `<div class="fam">No profiled device port passes the required checks for this product.</div>`}
+    ${unconf(unc.map(([g, why]) => [esc(gName(g)), why]), "device ports")}</div>`;
+}
+function goTo(k) {
+  const p = byKey[k]; if (!p) return;
+  Object.assign(state, {scope: p.scope, q: p.model, status: RETIRED.has(p.status) ? "" : DEFAULT_STATUS, sc: "", fab: ""});
+  open.add(k); applyState(true);
+  const row = [...document.querySelectorAll("#cat tr.row")].find(r => r.dataset.k === k);
+  (row || $("#catalog")).scrollIntoView({block: "start"});
+}
 function detail(p) {
   const rows = [
     ["Description", esc(p.desc)],
@@ -500,7 +559,7 @@ function detail(p) {
     p.legacy && ["Legacy OPN", esc(p.legacy)],
     p.url && ["Source", `<a href="${esc(p.url)}" rel="noopener">${esc(p.url)}</a>`],
   ].filter(Boolean);
-  return `<dl class="dl">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+  return `<dl class="dl">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>` + fitHtml(p);
 }
 function renderTable() {
   const list = P.filter(p => (!state.scope || p.scope === state.scope) && statusOk(p) && extraOk(p) && state.q.toLowerCase().split(/\s+/).filter(Boolean).every(t => p._h.includes(t))).sort(cmp);
@@ -519,7 +578,8 @@ function renderTable() {
   $("#count").textContent = `${list.length} of ${P.length} records`;
 }
 $("#cat tbody").addEventListener("click", e => {
-  if (e.target.closest("a")) return;
+  const go = e.target.closest("[data-go]"); if (go) { goTo(go.dataset.go); return; }
+  if (e.target.closest("a, details")) return;
   const tr = e.target.closest("tr.row"); if (!tr) return;
   const k = tr.dataset.k; open.has(k) ? open.delete(k) : open.add(k); renderTable();
 });

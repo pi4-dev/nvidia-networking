@@ -2337,7 +2337,13 @@
           ]
         }
       ],
-      "skus": [],
+      "skus": [
+        {
+          "part_number": "980-9IB70-00YL00",
+          "length_m": null,
+          "source_url": "https://networking-docs.nvidia.com/mms4x90nr800g"
+        }
+      ],
       "cable_type": "Transceiver",
       "source_url": "https://networking-docs.nvidia.com/mms4x90nr800g",
       "conditions": [],

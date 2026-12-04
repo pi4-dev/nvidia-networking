@@ -179,6 +179,13 @@ releases. Historical dates below come from their referenced commits. The `v0.01`
 
 ### Fixed
 
+- compatibility-validator rejected the whole catalog from inventory snapshot 2026-11-16 on,
+  because transceiver `MMS4X90-NR` gained OPN `980-9IB70-00YL00` while its profile in
+  `device-profiles.json` kept an empty SKU list ("SKU profile must match the canonical
+  part numbers"). The 2026-11-16 entry's statement that the validator needed no change
+  was wrong. The profile now lists that OPN; the validator loads the catalog again, and
+  its unit tests pass (117 tests; 5 errors before the fix).
+
 - Fixed validator startup on `main`: the `Copper|MCA7K10|IHS-to-2xRHS` SKU profile
   listed no SKUs while the catalog (2026-10-12 refresh) lists three OPNs, so the
   catalog was rejected. The profile now lists `980-9IAO5-00X001`, `-00X01A` and
@@ -217,6 +224,24 @@ releases. Historical dates below come from their referenced commits. The `v0.01`
   termination; automatic cable copying to B respects B's filtered list.
 
 ### Added
+
+- "What fits" on the hardware report page: expanding a device in the catalog lists the
+  active LinkX modules and cables that fit each of its profiled port groups. Expanding a
+  LinkX product lists the device ports it fits, including DGX systems and MQM9700-NS2F
+  profiles. Chips link between the two. Results come from compatibility-validator's own
+  rules (`LiveCatalog` and `evaluate`, the host-port fit used by its API) at build time,
+  so the page and the validator agree. Every fit is currently `conditional`: cage, OSFP
+  mechanics, fabric, mode and capacity pass, but electrical lanes, lane rate and FEC are
+  not documented. Products that cannot be confirmed are listed separately with the
+  missing data; incompatible products are hidden. The report workflow installs the
+  validator's hash-locked dependencies and also rebuilds on validator app or data
+  changes. If the validator rejects the catalog, the page says compatibility data is
+  unavailable and the build logs a warning. Limitations: only one host port is checked
+  (not complete A-to-B links), devices without a pluggable port profile (UFM, BlueField-4
+  STX, CPO switches) show no list, and the 107 fits and 209 unconfirmed results cover
+  39 port groups. Validation: the build ran with the locked dependencies on Python 3.12;
+  a Chromium check of device→LinkX and LinkX→device lists, navigation between them,
+  the CPO and no-profile messages showed no console errors.
 
 - Speed matrix on the hardware report page: a table of current products by speed
   class (1.6T to 25G) and device type. The speed class is the highest per-port speed;
