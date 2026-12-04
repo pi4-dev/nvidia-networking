@@ -169,7 +169,6 @@ table.mx td{text-align:center;padding:0;height:38px;min-width:54px;border-radius
 table.mx td.v{background:color-mix(in srgb,var(--brand) var(--h),var(--card2));font-weight:600;cursor:pointer}
 table.mx td.v:hover,table.mx td.v:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 table.mx td.z{color:var(--faint);background:var(--card2)}
-table.mx tr.tot td,table.mx tr.tot th{color:var(--muted);font-weight:600;background:none;height:30px}
 .mx-wrap{overflow-x:auto;padding:12px}
 .mx-foot{color:var(--faint);font-size:12px;padding:0 14px 12px}
 .ftip{position:fixed;z-index:20;pointer-events:none;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;box-shadow:var(--shadow);max-width:320px}
@@ -243,7 +242,7 @@ footer{color:var(--faint);font-size:13px;padding:30px 0 40px;border-top:1px soli
 
   <section id="speeds">
     <h2>Speed matrix</h2>
-    <p class="lead">Products by their highest per-port speed and device type. For LinkX cables and transceivers this is the module speed (a twin-port 1.6T module carries 2×800G). Click a cell to open those products in the catalog.</p>
+    <p class="lead">Products by the speed of a single link (logical port) they support. A device appears in every speed it supports, including breakout modes — e.g. an 800G OSFP switch port that splits into 2×400G or 4×200G. A LinkX module or cable appears at the speed of each link it carries — a twin-port 1.6T transceiver is 2×800G, so it is listed under 800G. Which modules physically fit a port is shown in the catalog details. Click a cell to open its products in the catalog.</p>
     <div class="mx-ctl" id="mxctl">
       <button class="chip on" data-fab="">All fabrics</button>
       <button class="chip" data-fab="ETH">Ethernet</button>
@@ -483,7 +482,7 @@ let qTimer; $("#q").addEventListener("input", e => { clearTimeout(qTimer); qTime
 $("#status").addEventListener("change", e => { state.status = e.target.value; applyState(true); });
 // "current" = everything except retired, "retired" = retired only
 // speed class / fabric filters (set from the speed matrix)
-const extraOk = p => (!state.sc || p.sc === state.sc) && (!state.fab || (p.fab || []).includes(state.fab));
+const extraOk = p => (!state.sc || (p.ls || []).includes(state.sc)) && (!state.fab || (p.fab || []).includes(state.fab));
 const statusOk = p => !state.status || (state.status === "retired" ? RETIRED.has(p.status) : !RETIRED.has(p.status));
 document.querySelectorAll("#cat th[data-sort]").forEach(th => th.addEventListener("click", () => {
   const k = th.dataset.sort; state.dir = state.sort === k ? -state.dir : 1; state.sort = k; renderTable();
@@ -550,7 +549,7 @@ function detail(p) {
     p.medium && ["Medium", esc(p.medium)],
     p.reach && ["Reach", esc(p.reach)],
     p.fab && p.fab.length && ["Fabric", esc(p.fab.map(f => FAB[f] || f).join(", "))],
-    p.sc && ["Speed class", esc(p.sc) + (p.scope.match(/transceivers|aoc|copper|eol/) ? " (module speed)" : " (highest per-port speed)")],
+    p.ls && p.ls.length && ["Link speeds", esc(p.ls.join(", ")) + (p.scope.match(/transceivers|aoc|copper/) ? " (per link carried)" : " (per logical port, incl. breakouts)")],
     p.availability && ["Availability", esc(p.availability)],
     p.compat && p.compat.length && ["Compatibility / use", esc(p.compat.join(", "))],
     p.accepted && p.accepted.length && ["Accepted modules", esc(p.accepted.join(", "))],
@@ -596,35 +595,33 @@ window.addEventListener("hashchange", () => { if (readHash()) applyState(false);
 
 /* --- speed matrix --- */
 const mx = {fab: "", retired: false};
-const MX_COLS = D.scopes.filter(s => s.id !== "ufm");
+const MX_COLS = D.scopes.filter(s => s.id !== "ufm" && s.id !== "eol");
 const ftip = document.createElement("div"); ftip.className = "ftip"; ftip.hidden = true; document.body.appendChild(ftip);
 function mxItems() {
-  return P.filter(p => p.scope !== "ufm" && (mx.retired || !RETIRED.has(p.status)) && (!mx.fab || (p.fab || []).includes(mx.fab)));
+  return P.filter(p => p.scope !== "ufm" && p.scope !== "eol" && (mx.retired || !RETIRED.has(p.status)) && (!mx.fab || (p.fab || []).includes(mx.fab)));
 }
 function renderMatrix() {
   const items = mxItems();
-  const cols = MX_COLS.filter(c => c.id !== "eol" || mx.retired);
-  const rows = D.speed_classes.filter(sc => items.some(p => p.sc === sc));
-  const cell = {}; items.forEach(p => { if (p.sc) (cell[p.sc + "|" + p.scope] ||= []).push(p); });
+  const cols = MX_COLS;
+  const rows = D.speed_classes.filter(sc => items.some(p => (p.ls || []).includes(sc)));
+  const cell = {}; items.forEach(p => (p.ls || []).forEach(sc => (cell[sc + "|" + p.scope] ||= []).push(p)));
   const max = Math.max(1, ...Object.values(cell).map(a => a.length));
-  const head = `<tr><th></th>${cols.map(c => `<th scope="col">${esc(SCOPE_SHORT[c.id] || c.label)}</th>`).join("")}<th scope="col">Total</th></tr>`;
+  const head = `<tr><th></th>${cols.map(c => `<th scope="col">${esc(SCOPE_SHORT[c.id] || c.label)}</th>`).join("")}</tr>`;
   const body = rows.map(sc => {
-    let tot = 0;
     const tds = cols.map(c => {
-      const a = cell[sc + "|" + c.id] || []; tot += a.length;
+      const a = cell[sc + "|" + c.id] || [];
       if (!a.length) return `<td class="z">–</td>`;
       const h = Math.round(14 + 52 * a.length / max);
       return `<td class="v" style="--h:${h}%" tabindex="0" data-sc="${sc}" data-col="${c.id}" aria-label="${esc(sc)} ${esc(c.label)}: ${a.length}">${a.length}</td>`;
     }).join("");
-    return `<tr><th scope="row" class="rh">${esc(sc)}</th>${tds}<td class="z" style="color:var(--text)">${tot}</td></tr>`;
+    return `<tr><th scope="row" class="rh">${esc(sc)}</th>${tds}</tr>`;
   }).join("");
-  const colTot = cols.map(c => rows.reduce((n, sc) => n + (cell[sc + "|" + c.id] || []).length, 0));
-  const foot = `<tr class="tot"><th class="rh">Total</th>${colTot.map(n => `<td>${n}</td>`).join("")}<td>${colTot.reduce((a, b) => a + b, 0)}</td></tr>`;
-  $("#mx").innerHTML = `<thead>${head}</thead><tbody>${body}${foot}</tbody>`;
-  const none = items.filter(p => !p.sc);
+  $("#mx").innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+  const none = items.filter(p => !(p.ls || []).length);
   const ufm = P.filter(p => p.scope === "ufm" && (mx.retired || !RETIRED.has(p.status)) && (!mx.fab || (p.fab || []).includes(mx.fab))).length;
-  $("#mxfoot").innerHTML = [none.length && `Without a port speed in the dataset (not shown): ${none.map(p => esc(p.model)).join(", ")}.`,
+  $("#mxfoot").innerHTML = [none.length && `Without link speeds in the dataset (not shown): ${none.map(p => esc(p.model)).join(", ")}.`,
     ufm && `UFM management appliances (${ufm}) are not included.`,
+    mx.retired && `LinkX products no longer for sale have no link-level data and are not shown.`,
     mx.fab && `Fabric filter uses the fabrics stated in the dataset; records that state none appear only under “All fabrics”.`].filter(Boolean).join(" ");
   mx.cell = cell;
 }
