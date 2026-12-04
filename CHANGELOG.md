@@ -147,6 +147,22 @@ on `main`.
 
 ### Added
 
+- Hardware report page for GitHub Pages (`site/`, workflow `report-pages.yml`), published
+  at https://pi4-dev.github.io/nvidia-networking/ in the same way as the `newsy` timeline.
+  `site/build.py` (standard library only) turns `data/nvidia-interconnects.json`, its git
+  history and the `20RR/MM/nvidia_interconnects_*.md` change reports into `site/data.js`.
+  The Polish-language page shows summary tiles, inventory size per snapshot, counts per
+  category, the latest changes and report, a searchable and sortable catalog (shareable
+  `#katalog&kat=…&q=…` filters, row details with OPNs, interfaces, accepted modules and
+  sources), a per-snapshot history of added, removed and changed products with the
+  rendered report, and dataset notes and sources. It also offers `network_equipment.xlsx`
+  for download. The page is rebuilt on every push to `main` that changes the inventory,
+  reports, catalog files or `site/`, plus daily at 06:23 UTC. Limitations: history diffs
+  are product-level (LinkX variants are compared together), schema migrations
+  (2026-10-05, 2026-10-20) show many changed records, and the page appears only after the
+  workflow reaches `main` and Pages uses "GitHub Actions" as its source. Validation: the
+  build ran locally (135 records, 21 snapshots, 20 reports), and Chromium screenshots in
+  dark, light and mobile layouts showed no console errors.
 - 2026-10-12 inventory refresh (schema v9 unchanged): added the MMS4B10-XM IHS/TRO
   OSFP-finned 1600G transceiver (OPN `980-9IAJ0-00XM01`, SMF, 500 m, Ethernet)
   and the UFM Enterprise Gen 3.0 NDR appliance MUA960B (`920-9B020-00RA-0D0`).

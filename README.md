@@ -4,6 +4,12 @@ A compact technical reference for current NVIDIA networking products used in AI,
 
 The repository contains a human-readable equipment catalog together with the normalized JSON dataset used as its source of truth.
 
+**Hardware report:** [pi4-dev.github.io/nvidia-networking](https://pi4-dev.github.io/nvidia-networking/)
+is a browsable report (in Polish) of the current inventory: summary, searchable catalog,
+change history between snapshots and the change reports. GitHub Actions rebuilds it from
+`site/` whenever the inventory or reports change on `main`, and daily as a fallback. To
+preview locally, run `python3 site/build.py` and open `site/index.html`.
+
 See [CHANGELOG.md](CHANGELOG.md) for version history and ongoing changes, and
 [AGENTS.md](AGENTS.md) for the changelog maintenance instructions.
 
@@ -13,8 +19,9 @@ See [CHANGELOG.md](CHANGELOG.md) for version history and ongoing changes, and
 .
 ├── README.md
 ├── network_equipment.md
-└── data/
-    └── nvidia-interconnects.json
+├── data/
+│   └── nvidia-interconnects.json
+└── site/                     # GitHub Pages hardware report (build.py, index.html)
 ```
 
 ### `network_equipment.md`

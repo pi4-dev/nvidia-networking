@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NVIDIA Networking – raport sprzętu</title>
+<meta name="description" content="Raport o sprzęcie sieciowym NVIDIA (przełączniki, DPU, SuperNIC, ConnectX, UFM, LinkX) budowany automatycznie z inventory pi4-dev/nvidia-networking.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#76b900">
+<style>
+:root{
+  --bg:#0b0d10; --card:#14171c; --card2:#1a1e25; --line:#262c35;
+  --text:#e8ecf2; --muted:#98a2b1; --faint:#677180;
+  --accent:#7cc4ff; --brand:#76b900; --brand-soft:rgba(118,185,0,.14); --accent-soft:rgba(124,196,255,.13);
+  --ok:#5fc35f; --warn:#f5b942; --bad:#ff6b6b; --off:#8a93a2;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f5f7fa; --card:#fff; --card2:#f2f4f8; --line:#dfe4ec;
+    --text:#161b22; --muted:#566070; --faint:#8a93a2;
+    --accent:#1a6fd1; --brand:#4f8a00; --brand-soft:rgba(79,138,0,.11); --accent-soft:rgba(26,111,209,.1);
+    --ok:#2f8f2f; --warn:#b97f00; --bad:#d63c3c; --off:#6b7482;
+    --shadow:0 8px 24px rgba(20,30,50,.07);
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f5f7fa; --card:#fff; --card2:#f2f4f8; --line:#dfe4ec;
+  --text:#161b22; --muted:#566070; --faint:#8a93a2;
+  --accent:#1a6fd1; --brand:#4f8a00; --brand-soft:rgba(79,138,0,.11); --accent-soft:rgba(26,111,209,.1);
+  --ok:#2f8f2f; --warn:#b97f00; --bad:#d63c3c; --off:#6b7482;
+  --shadow:0 8px 24px rgba(20,30,50,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+code{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+
+header{border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--brand-soft),transparent)}
+header .wrap{padding:28px 16px 20px}
+.top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+h1{margin:0 0 4px;font-size:28px;letter-spacing:-.02em}
+h1 .mark{color:var(--brand)}
+.sub{color:var(--muted);margin:0}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--muted);text-decoration:none}
+a.pill:hover{border-color:var(--accent);color:var(--text)}
+.pill b{color:var(--text);font-weight:600}
+button{font:inherit;color:inherit}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--muted)}
+.iconbtn:hover{color:var(--text);border-color:var(--accent)}
+
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{padding:10px 12px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;font-size:14px}
+nav.tabs a:hover{color:var(--text)}
+nav.tabs a.on{color:var(--text);border-bottom-color:var(--brand)}
+
+section{padding:26px 0 8px}
+h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{padding:14px 16px}
+.tile .v{font-size:30px;font-weight:650;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .l{color:var(--muted);font-size:13px;margin-top:4px}
+.tile .h{color:var(--faint);font-size:12px;margin-top:2px}
+
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.panel{padding:16px}
+.panel h3{margin:0 0 2px;font-size:15px}
+.panel .hint{color:var(--faint);font-size:12px;margin:0 0 10px}
+
+/* wykres słupkowy kategorii */
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:170px 1fr 34px;gap:10px;align-items:center;font-size:13px;cursor:pointer;border-radius:6px;padding:2px 4px}
+.bar:hover{background:var(--card2)}
+.bar .n{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t{height:12px;background:transparent;position:relative}
+.bar .f{position:absolute;left:0;top:0;bottom:0;background:var(--brand);border-radius:0 4px 4px 0;min-width:2px}
+.bar .c{text-align:right;font-variant-numeric:tabular-nums;color:var(--text)}
+@media (max-width:520px){.bar{grid-template-columns:120px 1fr 30px}}
+
+/* wykres liniowy */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid line{stroke:var(--line);stroke-width:1}
+.chart .axis text{fill:var(--faint);font-size:11px}
+.chart .ln{fill:none;stroke:var(--brand);stroke-width:2}
+.chart .dot{fill:var(--brand);stroke:var(--card);stroke-width:2}
+.chart .cross{stroke:var(--faint);stroke-dasharray:3 3}
+.tip{position:absolute;pointer-events:none;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:var(--shadow);white-space:nowrap;transform:translate(-50%,-110%)}
+.tip b{font-variant-numeric:tabular-nums}
+
+/* zmiany */
+.chg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;border-radius:6px;padding:1px 7px;border:1px solid var(--line);background:var(--card2)}
+.tag.add{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.tag.rem{border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+.tag.mod{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+.tag .s{font-weight:700}
+.tag.add .s{color:var(--ok)} .tag.rem .s{color:var(--bad)} .tag.mod .s{color:var(--warn)}
+.tl{list-style:none;margin:0;padding:0}
+.tl>li{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:12px 16px;border-top:1px solid var(--line)}
+.tl>li:first-child{border-top:0}
+.tl .d{font-weight:600;font-variant-numeric:tabular-nums}
+.tl .d small{display:block;color:var(--faint);font-weight:400}
+.tl .none{color:var(--faint);font-size:13px}
+.tl .note{color:var(--faint);font-size:12px}
+.tl .acts{margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;font-size:13px}
+@media (max-width:600px){.tl>li{grid-template-columns:1fr;gap:4px}}
+
+.report{padding:4px 18px 14px;border-top:1px dashed var(--line);margin-top:10px;font-size:14px}
+.report h2{font-size:17px;margin:14px 0 6px}
+.report h3{font-size:15px;margin:14px 0 4px}
+.report h4,.report h5{font-size:14px;margin:12px 0 4px}
+.report ul{padding-left:20px}
+.tblwrap{overflow-x:auto}
+.report table{border-collapse:collapse;font-size:13px;margin:8px 0}
+.report th,.report td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.report th{background:var(--card2)}
+
+/* katalog */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.filters input[type=search]{flex:1 1 260px;min-width:200px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
+.filters select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer;color:var(--muted)}
+.chip:hover{color:var(--text)}
+.chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--text)}
+.chip .c{color:var(--faint);margin-left:4px;font-variant-numeric:tabular-nums}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+.tbl{overflow-x:auto}
+table.cat{width:100%;border-collapse:collapse;font-size:13.5px}
+table.cat th{position:sticky;top:0;text-align:left;font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--card);cursor:pointer;user-select:none;white-space:nowrap}
+table.cat th[data-sort]:hover{color:var(--text)}
+table.cat th .ar{color:var(--brand)}
+table.cat td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.cat tr.row{cursor:pointer}
+table.cat tr.row:hover td{background:var(--card2)}
+table.cat tr.row.open td{background:var(--card2)}
+.model{font-weight:600}
+.fam{color:var(--faint);font-size:12px}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--off)}
+.st.ok::before{background:var(--ok)} .st.warn::before{background:var(--warn)} .st.bad::before{background:var(--bad)}
+.detail td{background:var(--card2);padding:12px 16px 16px}
+.dl{display:grid;grid-template-columns:180px 1fr;gap:4px 14px;font-size:13px}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0;word-break:break-word}
+@media (max-width:600px){.dl{grid-template-columns:1fr}.dl dt{margin-top:6px}}
+.opns code{display:inline-block;margin:0 4px 4px 0}
+.hide-sm{}
+@media (max-width:760px){.hide-sm{display:none}}
+
+.notes{margin:0;padding:14px 16px 14px 34px;font-size:13.5px;color:var(--muted)}
+.notes li{margin:3px 0}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+footer{color:var(--faint);font-size:13px;padding:30px 0 40px;border-top:1px solid var(--line);margin-top:30px}
+.empty{padding:30px;text-align:center;color:var(--faint)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1><span class="mark">NVIDIA</span> Networking – raport sprzętu</h1>
+        <p class="sub">Przełączniki Ethernet i InfiniBand, Silicon Photonics, DPU, SuperNIC, ConnectX, UFM i okablowanie LinkX — wg bieżącego inventory.</p>
+      </div>
+      <button class="iconbtn" id="theme" title="Przełącz motyw jasny/ciemny" aria-label="Przełącz motyw">◐</button>
+    </div>
+    <div class="meta" id="meta"></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sekcje"><div class="wrap">
+  <a href="#przeglad" data-sec="przeglad">Przegląd</a>
+  <a href="#katalog" data-sec="katalog">Katalog</a>
+  <a href="#zmiany" data-sec="zmiany">Historia zmian</a>
+  <a href="#uwagi" data-sec="uwagi">Uwagi i źródła</a>
+</div></nav>
+
+<main class="wrap">
+  <section id="przeglad">
+    <h2>Przegląd</h2>
+    <p class="lead" id="lead"></p>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid2">
+      <div class="card panel">
+        <h3>Pozycje w inventory w czasie</h3>
+        <p class="hint">Liczba rekordów (sprzęt + aktywne LinkX, bez wycofanych) w kolejnych snapshotach.</p>
+        <div class="chart" id="trend"></div>
+      </div>
+      <div class="card panel">
+        <h3>Pozycje wg kategorii</h3>
+        <p class="hint">Kliknij kategorię, aby otworzyć ją w katalogu.</p>
+        <div class="bars" id="bars"></div>
+      </div>
+    </div>
+    <div class="card panel" style="margin-top:14px" id="latest"></div>
+  </section>
+
+  <section id="katalog">
+    <h2>Katalog</h2>
+    <p class="lead">Wyszukiwanie po modelu, rodzinie, OPN, interfejsach i opisie. Kliknij wiersz, aby zobaczyć szczegóły. Filtr można udostępnić linkiem.</p>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Szukaj: np. SN5600, 900-9D3, OSFP, XDR, BlueField…" aria-label="Szukaj w katalogu">
+      <select id="status" aria-label="Status">
+        <option value="">Wszystkie statusy</option>
+        <option value="current">Bieżące (bez wycofanych)</option>
+        <option value="retired">Wycofane / EoL / legacy</option>
+      </select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="card tbl">
+      <table class="cat" id="cat">
+        <thead><tr>
+          <th data-sort="model">Model</th>
+          <th data-sort="scope" class="hide-sm">Kategoria</th>
+          <th data-sort="status">Status</th>
+          <th data-sort="speed">Prędkość</th>
+          <th class="hide-sm">Interfejsy</th>
+          <th data-sort="extra" class="hide-sm">Przepustowość / zasięg</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>Brak pozycji dla wybranych filtrów.</div>
+    </div>
+  </section>
+
+  <section id="zmiany">
+    <h2>Historia zmian</h2>
+    <p class="lead">Zmiany wyliczone automatycznie z historii pliku <code>data/nvidia-interconnects.json</code> (poziom produktu) oraz raporty zmian z repozytorium.</p>
+    <div class="card"><ul class="tl" id="timeline"></ul></div>
+  </section>
+
+  <section id="uwagi">
+    <h2>Uwagi i źródła</h2>
+    <p class="lead">Uwagi zapisane w zbiorze danych (zakres, rozbieżności w dokumentacji NVIDIA) i źródła główne.</p>
+    <div class="card"><ol class="notes" id="notes"></ol></div>
+    <div class="srcs" id="srcs"></div>
+  </section>
+</main>
+
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script src="data.js"></script>
+<script>
+(() => {
+"use strict";
+const D = window.INVENTORY;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = new Intl.NumberFormat("pl-PL");
+const fmtDate = s => s ? new Date(s + (s.length === 10 ? "T12:00:00" : "")).toLocaleDateString("pl-PL", {day:"numeric", month:"long", year:"numeric"}) : "";
+const SCOPE = Object.fromEntries(D.scopes.map(s => [s.id, s.label]));
+const SCOPE_SHORT = {ethernet:"Ethernet",infiniband:"InfiniBand",photonics:"Photonics",dpu:"DPU",supernic:"SuperNIC",adapters:"ConnectX",ufm:"UFM",transceivers:"Transceiver",aoc:"AOC",copper:"Miedź",eol:"LinkX wycofane",linkx:"LinkX"};
+const RETIRED = new Set(["no_longer_for_sale","end_of_life","legacy","eol"]);
+const ST = {
+  active:["aktywny","ok"], documented:["udokumentowany","ok"], MP:["produkcja (MP)","ok"],
+  planned:["planowany","warn"], prototype:["prototyp","warn"], EVT:["EVT","warn"], DVT:["DVT","warn"],
+  legacy:["legacy","off"], end_of_life:["EoL","bad"], no_longer_for_sale:["wycofany ze sprzedaży","bad"],
+};
+const stHtml = s => { const [l, c] = ST[s] || [s || "—", "off"]; return `<span class="st ${c}">${esc(l)}</span>`; };
+
+/* --- motyw --- */
+const savedTheme = localStorage.getItem("nvnet-theme");
+if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+$("#theme").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  const next = cur === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = next; localStorage.setItem("nvnet-theme", next);
+};
+
+/* --- nagłówek --- */
+const P = D.products;
+const hw = P.filter(p => !["transceivers","aoc","copper","eol"].includes(p.scope));
+const lxActive = P.filter(p => ["transceivers","aoc","copper"].includes(p.scope));
+const eol = P.filter(p => p.scope === "eol");
+const H = D.history || [];
+const last = H[H.length - 1];
+$("#meta").innerHTML = [
+  `<span class="pill">Snapshot <b>${esc(fmtDate(D.snapshot))}</b></span>`,
+  `<span class="pill">Schemat <b>v${esc(D.schema)}</b></span>`,
+  `<a class="pill" href="${D.blob}data/nvidia-interconnects.json">JSON</a>`,
+  `<a class="pill" href="${D.blob}network_equipment.md">Katalog .md</a>`,
+  `<a class="pill" href="network_equipment.xlsx" download>Arkusz .xlsx</a>`,
+  `<a class="pill" href="${D.repo}">GitHub</a>`,
+].join("");
+const nRetiredHw = hw.filter(p => RETIRED.has(p.status)).length;
+$("#lead").textContent = `Stan na ${fmtDate(D.snapshot)}: ${nf.format(hw.length)} produktów sprzętowych w ${new Set(hw.map(p => p.scope)).size} kategoriach i ${nf.format(lxActive.length)} aktywnych wariantów okablowania LinkX. Strona odświeża się automatycznie po każdej aktualizacji inventory.`;
+
+/* --- kafelki --- */
+const opnCount = new Set(P.filter(p => p.scope !== "eol").flatMap(p => p.opn)).size;
+const lastChanges = last ? last.added.length + last.removed.length + last.changed.length : 0;
+const tiles = [
+  [hw.length, "Produkty sprzętowe", `w tym ${nRetiredHw} wycofanych / legacy`],
+  [lxActive.length, "Aktywne warianty LinkX", `${P.filter(p=>p.scope==="transceivers").length} transceiverów · ${P.filter(p=>p.scope==="aoc").length} AOC · ${P.filter(p=>p.scope==="copper").length} miedź`],
+  [eol.length, "LinkX wycofane ze sprzedaży", "zachowane do śledzenia zmian"],
+  [opnCount, "Unikalne numery OPN", "NVIDIA part numbers"],
+  [lastChanges, "Zmiany w ostatnim snapshocie", last ? `${last.added.length} dodane · ${last.removed.length} usunięte · ${last.changed.length} zmienione` : "brak historii"],
+];
+$("#tiles").innerHTML = tiles.map(([v, l, h]) => `<div class="card tile"><div class="v">${nf.format(v)}</div><div class="l">${esc(l)}</div><div class="h">${esc(h)}</div></div>`).join("");
+
+/* --- słupki kategorii --- */
+const byScope = {}; P.forEach(p => byScope[p.scope] = (byScope[p.scope] || 0) + 1);
+const maxS = Math.max(...Object.values(byScope));
+$("#bars").innerHTML = D.scopes.filter(s => byScope[s.id]).map(s =>
+  `<div class="bar" data-scope="${s.id}" title="${esc(s.label)}: ${byScope[s.id]}" role="button" tabindex="0">
+     <span class="n">${esc(s.label)}</span><span class="t"><span class="f" style="width:${(byScope[s.id]/maxS*100).toFixed(1)}%"></span></span><span class="c">${byScope[s.id]}</span></div>`).join("");
+$("#bars").addEventListener("click", e => { const b = e.target.closest(".bar"); if (b) { state.scope = b.dataset.scope; state.status = ""; applyState(true); location.hash = hashOf(); $("#katalog").scrollIntoView(); } });
+$("#bars").addEventListener("keydown", e => { if (e.key === "Enter") e.target.click(); });
+
+/* --- wykres trendu --- */
+function drawTrend() {
+  const el = $("#trend");
+  if (H.length < 2) { el.innerHTML = `<p class="hint">Historia snapshotów niedostępna w tej kompilacji.</p>`; return; }
+  const pts = H.map(h => ({date: h.date, v: Object.entries(h.counts).filter(([k]) => k !== "eol").reduce((a, [, v]) => a + v, 0), h}));
+  const W = 560, Hh = 290, m = {l: 34, r: 12, t: 10, b: 26};
+  const t0 = +new Date(pts[0].date), t1 = +new Date(pts[pts.length - 1].date);
+  const vmax = Math.ceil(Math.max(...pts.map(p => p.v)) / 20) * 20, vmin = Math.max(0, Math.floor(Math.min(...pts.map(p => p.v)) / 20) * 20 - 20);
+  const x = d => m.l + (+new Date(d) - t0) / (t1 - t0 || 1) * (W - m.l - m.r);
+  const y = v => m.t + (1 - (v - vmin) / (vmax - vmin || 1)) * (Hh - m.t - m.b);
+  const ticks = []; for (let v = vmin; v <= vmax; v += Math.max(20, Math.round((vmax - vmin) / 4 / 20) * 20)) ticks.push(v);
+  const months = []; { const d = new Date(t0); d.setDate(1); d.setMonth(d.getMonth() + 1); while (+d <= t1) { months.push(new Date(d)); d.setMonth(d.getMonth() + 1); } }
+  const path = pts.map((p, i) => (i ? "L" : "M") + x(p.date).toFixed(1) + " " + y(p.v).toFixed(1)).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Liczba pozycji w inventory w kolejnych snapshotach">
+    <g class="grid">${ticks.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/>`).join("")}</g>
+    <g class="axis">${ticks.map(v => `<text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join("")}
+      ${months.map(d => `<text x="${x(d.toISOString().slice(0,10))}" y="${Hh - 6}" text-anchor="middle">${d.toLocaleDateString("pl-PL",{month:"short"})}</text>`).join("")}</g>
+    <path class="ln" d="${path}"/>
+    <line class="cross" id="cross" y1="${m.t}" y2="${Hh - m.b}" visibility="hidden"/>
+    ${pts.map(p => `<circle class="dot" r="4" cx="${x(p.date)}" cy="${y(p.v)}"/>`).join("")}
+    <rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${Hh}" fill="transparent" id="hit"/>
+  </svg><div class="tip" id="tip" hidden></div>`;
+  const svg = el.querySelector("svg"), tip = $("#tip"), cross = $("#cross");
+  const show = clientX => {
+    const r = svg.getBoundingClientRect(), sx = (clientX - r.left) / r.width * W;
+    let best = pts[0]; for (const p of pts) if (Math.abs(x(p.date) - sx) < Math.abs(x(best.date) - sx)) best = p;
+    cross.setAttribute("x1", x(best.date)); cross.setAttribute("x2", x(best.date)); cross.setAttribute("visibility", "visible");
+    const h = best.h;
+    tip.innerHTML = `${esc(fmtDate(best.date))}<br><b>${best.v}</b> pozycji` + (h.first ? "" : ` · +${h.added.length} / −${h.removed.length} / ~${h.changed.length}`);
+    tip.style.left = (x(best.date) / W * r.width) + "px"; tip.style.top = (y(best.v) / Hh * r.height) + "px"; tip.hidden = false;
+  };
+  svg.addEventListener("pointermove", e => show(e.clientX));
+  svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+}
+drawTrend();
+
+/* --- ostatnie zmiany --- */
+const reportByDate = Object.fromEntries((D.reports || []).map(r => [r.date, r]));
+const chgTags = h => {
+  const t = [];
+  h.added.forEach(a => t.push(`<span class="tag add"><span class="s">+</span>${esc(a.model)} <span class="fam">${esc(SCOPE_SHORT[a.scope] || a.scope)}</span></span>`));
+  h.removed.forEach(a => t.push(`<span class="tag rem"><span class="s">−</span>${esc(a.model)} <span class="fam">${esc(SCOPE_SHORT[a.scope] || a.scope)}</span></span>`));
+  const ch = h.changed.slice(0, h.schema_changed ? 12 : 60);
+  ch.forEach(a => t.push(`<span class="tag mod" title="Zmienione pola: ${esc(a.fields.join(", "))}"><span class="s">~</span>${esc(a.model)} <span class="fam">${esc(SCOPE_SHORT[a.scope] || a.scope)}</span></span>`));
+  if (h.changed.length > ch.length) t.push(`<span class="tag mod">… i ${h.changed.length - ch.length} kolejnych</span>`);
+  return t.length ? `<div class="chg">${t.join("")}</div>` : `<div class="none">Bez zmian na poziomie produktów.</div>`;
+};
+function renderLatest() {
+  const rep = (D.reports || [])[0];
+  const h = last;
+  let s = `<h3>Ostatnia aktualizacja: ${esc(fmtDate(h ? h.date : D.snapshot))}</h3>`;
+  if (h && !h.first) s += chgTags(h);
+  if (rep) s += `<div class="tl"><div class="acts"><button class="linkbtn" data-rep="${rep.date}">Pokaż raport zmian z ${esc(fmtDate(rep.date))}</button> <a href="${D.blob}${rep.path}">Raport na GitHubie</a></div></div><div class="report" id="rep-latest" hidden></div>`;
+  $("#latest").innerHTML = s;
+}
+renderLatest();
+
+/* --- historia --- */
+function renderTimeline() {
+  const dates = new Set([...H.map(h => h.date), ...(D.reports || []).map(r => r.date)]);
+  const hb = Object.fromEntries(H.map(h => [h.date, h]));
+  const items = [...dates].sort().reverse().map(date => {
+    const h = hb[date], rep = reportByDate[date];
+    let body = "";
+    if (h) {
+      if (h.first) body += `<div class="none">Pierwszy snapshot w historii repozytorium.</div>`;
+      else body += chgTags(h);
+      if (h.schema_changed) body += `<div class="note">Zmiana schematu danych (v${esc(h.schema)}) — część „zmienionych” rekordów wynika z migracji formatu.</div>`;
+    } else body += `<div class="none">Snapshot nieobecny w historii git — tylko raport.</div>`;
+    const acts = [];
+    if (rep) acts.push(`<button class="linkbtn" data-rep="${rep.date}">Raport zmian</button>`, `<a href="${D.blob}${rep.path}">GitHub</a>`);
+    if (h) acts.push(`<a href="${D.repo}/blob/${h.sha}/data/nvidia-interconnects.json">JSON z tego dnia</a>`);
+    return `<li id="s-${date}"><div class="d">${esc(fmtDate(date))}${h ? `<small>schemat v${esc(h.schema)} · ${esc(h.sha)}</small>` : ""}</div>
+      <div>${body}<div class="acts">${acts.join("")}</div><div class="report" id="rep-${date}" hidden></div></div></li>`;
+  });
+  $("#timeline").innerHTML = items.join("") || `<li><div class="none">Brak danych historycznych.</div></li>`;
+}
+renderTimeline();
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-rep]"); if (!b) return;
+  const box = b.closest(".card, li").querySelector(".report");
+  const rep = reportByDate[b.dataset.rep];
+  if (!box || !rep) return;
+  if (box.hidden) { box.innerHTML = rep.html; box.hidden = false; b.dataset.label = b.textContent; b.textContent = "Ukryj raport"; }
+  else { box.hidden = true; b.textContent = b.dataset.label; }
+});
+
+/* --- katalog --- */
+const state = {q: "", scope: "", status: "", sort: "scope", dir: 1};
+const scopeOrder = Object.fromEntries(D.scopes.map((s, i) => [s.id, i]));
+const extra = p => p.throughput || p.reach || p.availability || "";
+const hay = p => [p.model, p.family, p.category, SCOPE[p.scope], p.status, p.speed, p.ifaces, p.throughput, p.height, p.cooling, p.medium, p.reach,
+  (p.fabric || []).join(" "), (p.compat || []).join(" "), (p.accepted || []).join(" "), p.opn.join(" "), p.legacy, p.desc].join(" ").toLowerCase();
+P.forEach(p => p._h = hay(p));
+const hashOf = () => { const u = new URLSearchParams(); if (state.scope) u.set("kat", state.scope); if (state.status) u.set("status", state.status); if (state.q) u.set("q", state.q); const s = u.toString(); return s ? "#katalog&" + s : "#katalog"; };
+function readHash() {
+  const h = location.hash.replace(/^#/, ""); if (!h.startsWith("katalog")) return false;
+  const u = new URLSearchParams(h.slice(8).replace(/^&/, ""));
+  state.scope = u.get("kat") || ""; state.status = u.get("status") || ""; state.q = u.get("q") || ""; return true;
+}
+function renderChips() {
+  const base = P.filter(statusOk);
+  const c = {}; base.forEach(p => c[p.scope] = (c[p.scope] || 0) + 1);
+  $("#chips").innerHTML = `<button class="chip ${state.scope ? "" : "on"}" data-s="">Wszystkie<span class="c">${base.length}</span></button>` +
+    D.scopes.filter(s => c[s.id]).map(s => `<button class="chip ${state.scope === s.id ? "on" : ""}" data-s="${s.id}">${esc(s.label)}<span class="c">${c[s.id]}</span></button>`).join("");
+}
+$("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; state.scope = b.dataset.s; applyState(true); });
+let qTimer; $("#q").addEventListener("input", e => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value.trim(); applyState(true); }, 120); });
+$("#status").addEventListener("change", e => { state.status = e.target.value; applyState(true); });
+// „current” = wszystko poza wycofanymi, „retired” = tylko wycofane
+const statusOk = p => !state.status || (state.status === "retired" ? RETIRED.has(p.status) : !RETIRED.has(p.status));
+document.querySelectorAll("#cat th[data-sort]").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.sort; state.dir = state.sort === k ? -state.dir : 1; state.sort = k; renderTable();
+}));
+const cmp = (a, b) => {
+  const k = state.sort;
+  const va = k === "scope" ? scopeOrder[a.scope] : k === "extra" ? extra(a) : k === "speed" ? (parseFloat(String(a.speed).replace(/[^\d.]/g, "")) || 0) : String(a[k] || "").toLowerCase();
+  const vb = k === "scope" ? scopeOrder[b.scope] : k === "extra" ? extra(b) : k === "speed" ? (parseFloat(String(b.speed).replace(/[^\d.]/g, "")) || 0) : String(b[k] || "").toLowerCase();
+  return (va < vb ? -1 : va > vb ? 1 : a.model.localeCompare(b.model)) * state.dir;
+};
+const open = new Set();
+function detail(p) {
+  const rows = [
+    ["Opis", esc(p.desc)],
+    ["Kategoria", esc(SCOPE[p.scope] + (p.category ? ` · ${p.category}` : ""))],
+    p.family && [p.scope.match(/transceivers|aoc|copper/) ? "Wariant" : "Rodzina", esc(p.family)],
+    p.ifaces && ["Interfejsy", esc(p.ifaces)],
+    p.throughput && ["Przepustowość", esc(p.throughput)],
+    p.height && ["Wysokość", esc(p.height)],
+    p.cooling && ["Chłodzenie", esc(p.cooling)],
+    p.medium && ["Medium", esc(p.medium)],
+    p.reach && ["Zasięg", esc(p.reach)],
+    p.fabric && p.fabric.length && ["Sieci (fabric)", esc(p.fabric.join(", "))],
+    p.availability && ["Dostępność", esc(p.availability)],
+    p.compat && p.compat.length && ["Zgodność / zastosowanie", esc(p.compat.join(", "))],
+    p.accepted && p.accepted.length && ["Akceptowane moduły", esc(p.accepted.join(", "))],
+    p.speeds && p.speeds.length && ["Obsługiwane prędkości", esc(p.speeds.join(", "))],
+    ["NVIDIA OPN", p.opn.length ? `<span class="opns">${p.opn.map(o => `<code>${esc(o)}</code>`).join("")}</span>` : "<span class='fam'>brak w danych</span>"],
+    p.legacy && ["Legacy OPN", esc(p.legacy)],
+    p.url && ["Źródło", `<a href="${esc(p.url)}" rel="noopener">${esc(p.url)}</a>`],
+  ].filter(Boolean);
+  return `<dl class="dl">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+}
+function renderTable() {
+  const list = P.filter(p => (!state.scope || p.scope === state.scope) && statusOk(p) && state.q.toLowerCase().split(/\s+/).filter(Boolean).every(t => p._h.includes(t))).sort(cmp);
+  document.querySelectorAll("#cat th[data-sort]").forEach(th => { th.querySelector(".ar")?.remove(); if (th.dataset.sort === state.sort) th.insertAdjacentHTML("beforeend", ` <span class="ar">${state.dir > 0 ? "▲" : "▼"}</span>`); });
+  $("#cat tbody").innerHTML = list.map(p => {
+    const o = open.has(p.k);
+    return `<tr class="row${o ? " open" : ""}" data-k="${esc(p.k)}" tabindex="0" aria-expanded="${o}">
+      <td><div class="model">${esc(p.model)}</div>${p.family ? `<div class="fam">${esc(p.family)}</div>` : ""}</td>
+      <td class="hide-sm">${esc(SCOPE_SHORT[p.scope] || p.scope)}</td>
+      <td>${stHtml(p.status)}</td>
+      <td>${esc(p.speed)}</td>
+      <td class="hide-sm">${esc(p.ifaces)}</td>
+      <td class="hide-sm">${esc(extra(p))}</td></tr>` + (o ? `<tr class="detail"><td colspan="6">${detail(p)}</td></tr>` : "");
+  }).join("");
+  $("#empty").hidden = list.length > 0;
+  $("#count").textContent = `${list.length} z ${P.length} pozycji`;
+}
+$("#cat tbody").addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  const tr = e.target.closest("tr.row"); if (!tr) return;
+  const k = tr.dataset.k; open.has(k) ? open.delete(k) : open.add(k); renderTable();
+});
+$("#cat tbody").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("tr.row")) e.target.click(); });
+function applyState(push) {
+  $("#q").value = state.q; $("#status").value = state.status;
+  renderChips(); renderTable();
+  if (push) history.replaceState(null, "", hashOf());
+}
+readHash(); applyState(false);
+window.addEventListener("hashchange", () => { if (readHash()) applyState(false); });
+
+/* --- nawigacja --- */
+const secs = [...document.querySelectorAll("main section")];
+const tabs = [...document.querySelectorAll("nav.tabs a")];
+const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) tabs.forEach(t => t.classList.toggle("on", t.dataset.sec === e.target.id)); }), {rootMargin: "-40% 0px -55% 0px"});
+secs.forEach(s => obs.observe(s));
+if (location.hash.startsWith("#katalog")) setTimeout(() => $("#katalog").scrollIntoView(), 0);
+
+/* --- uwagi, źródła, stopka --- */
+$("#notes").innerHTML = (D.notes || []).map(n => `<li>${esc(n)}</li>`).join("");
+const SRC = {linkx_interconnects:"LinkX Interconnect", ethernet_switching:"Przełączniki Ethernet", infiniband_switching_and_appliances:"Przełączniki InfiniBand",
+  silicon_photonics:"Silicon Photonics", data_processing_units:"DPU / DOCA", ethernet_supernics:"SuperNIC", network_adapters:"Karty sieciowe", ufm_appliances:"UFM"};
+$("#srcs").innerHTML = Object.entries(D.sources || {}).map(([k, u]) => `<a class="pill" href="${esc(u)}" rel="noopener">${esc(SRC[k] || k)}</a>`).join("");
+$("#foot").innerHTML = `Niezależne opracowanie na podstawie publicznej dokumentacji NVIDIA — nie jest to oficjalne źródło NVIDIA. Przed zakupem lub wdrożeniem sprawdź aktualną dokumentację producenta.<br>
+  Dane: <a href="${D.repo}">pi4-dev/nvidia-networking</a> · snapshot ${esc(D.snapshot)} (wygenerowany ${esc(D.generated_at || "")}) · strona zbudowana ${esc(new Date(D.built).toLocaleString("pl-PL"))}.`;
+})();
+</script>
+</body>
+</html>
