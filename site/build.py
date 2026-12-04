@@ -91,6 +91,60 @@ def as_list(v):
     return v if isinstance(v, list) else [v]
 
 
+SPEED_CLASSES = ["1.6T", "800G", "400G", "200G", "100G", "50G", "40G", "25G", "10G", "1G"]
+IB_GEN = {"XDR": 800, "NDR": 400, "HDR": 200, "EDR": 100}
+SPEED_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(T|G)(?:b/s|bps|bE|E|b|\b)", re.I)
+
+
+def gbps(text):
+    """Highest speed in Gb/s mentioned in a text (e.g. '2x800 Gb/s', 'up to 1.6 Tb/s', 'XDR')."""
+    text = re.sub(r"\d+(?:\.\d+)?\s*G\s*SerDes", "", text or "", flags=re.I)  # lane rate, not a port speed
+    vals = [float(n) * (1000 if u.upper() == "T" else 1) for n, u in SPEED_RE.findall(text)]
+    vals += [v for k, v in IB_GEN.items() if re.search(rf"\b{k}\b", text or "")]
+    return max(vals) if vals else None
+
+
+def speed_class(p, r):
+    """Per-port speed class: highest native port speed (switches, DPUs, NICs) or module speed (LinkX)."""
+    if p["scope"] == "ufm":
+        return None  # management appliances: fabric generation, not a port speed
+    v = None
+    pc = r.get("port_counts")
+    if isinstance(pc, dict):
+        v = gbps(" ".join(k for k in pc if re.match(r"\d", k)))
+    if v is None and r.get("module_interfaces"):
+        v = gbps(" ".join(str(m.get("speed") or "") for m in r["module_interfaces"] if isinstance(m, dict)))
+    if v is None:
+        v = gbps(str(r.get("speed") or ""))
+    if v is None:
+        return None
+    for c in SPEED_CLASSES:
+        cv = 1600 if c == "1.6T" else int(c[:-1])
+        if v >= cv:
+            return c
+    return "1G"
+
+
+def fabrics(p, r):
+    """Fabrics a record serves: ETH and/or IB (LinkX also NVL)."""
+    if p["scope"] in ("transceivers", "aoc", "copper"):
+        return [f for f in as_list(r.get("fabric_compatibility")) if f in ("ETH", "IB", "NVL")]
+    if p["scope"] == "ethernet":
+        return ["ETH"]
+    if p["scope"] == "ufm":
+        return ["IB"]
+    text = " ".join(str(x) for x in [r.get("speed"), r.get("description"), r.get("family"), r.get("model"),
+                                     iface_text(r.get("module_interfaces")), r.get("network_interface")])
+    out = []
+    if re.search(r"GbE|Ethernet|Spectrum|\bETH\b", text, re.I):
+        out.append("ETH")
+    if re.search(r"InfiniBand|\bIB\b|XDR|NDR|HDR|EDR|Quantum", text):
+        out.append("IB")
+    if not out and p["scope"] == "infiniband":
+        out.append("IB")
+    return out
+
+
 def snapshot_products(d):
     """Records for the catalog. Key = scope|model[|variant]."""
     prods = []
@@ -348,7 +402,9 @@ def main():
     d = json.loads((ROOT / DATA).read_text(encoding="utf-8"))
     prods = snapshot_products(d)
     for p in prods:
-        p.pop("raw", None)
+        r = p.pop("raw", None) or {}
+        p["sc"] = speed_class(p, r)
+        p["fab"] = fabrics(p, r)
     scopes = [{"id": s, "label": l} for s, l, _ in SCOPES] + [{"id": s, "label": l} for s, l in LINKX_SCOPES]
     scopes.append({"id": "eol", "label": "LinkX no longer for sale"})
     payload = {
@@ -362,6 +418,7 @@ def main():
         "sources": d.get("sources") or {},
         "notes": d.get("notes") or [],
         "scopes": scopes,
+        "speed_classes": SPEED_CLASSES,
         "products": prods,
         "history": history(),
         "reports": reports(),
