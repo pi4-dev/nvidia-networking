@@ -39,7 +39,11 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp site/index.html site/data.js site/favicon.svg network_equipment.xlsx _site/
+          cp site/data.js site/favicon.svg network_equipment.xlsx _site/
+          # cache-busting: index.html always loads the data.js built with it
+          v=$(sha256sum site/data.js | cut -c1-12)
+          sed "s|src=\"data.js\"|src=\"data.js?v=$v\"|" site/index.html > _site/index.html
+          grep -q "data.js?v=$v" _site/index.html
           touch _site/.nojekyll
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

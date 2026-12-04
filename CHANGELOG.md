@@ -11,6 +11,10 @@ on `main`.
 
 ### Changed
 
+- The report page workflow now links `index.html` to `data.js?v=<content hash>`. A browser
+  can no longer combine a fresh page with a cached `data.js` from an earlier build (GitHub
+  Pages caches files for 10 minutes), which had shown Polish category labels and "do … m"
+  reach values on the English page.
 - Hardware report page (https://pi4-dev.github.io/nvidia-networking/) is now in English,
   including category and status labels, dates, the workflow name and `site/build.py`
   output. The catalog hides retired products (EoL, legacy, no longer for sale) by default
