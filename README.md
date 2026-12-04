@@ -6,7 +6,7 @@ The repository contains a human-readable equipment catalog together with the nor
 
 **Hardware report:** [pi4-dev.github.io/nvidia-networking](https://pi4-dev.github.io/nvidia-networking/)
 is a browsable report of the current inventory (retired products hidden by default in the catalog): summary, searchable catalog,
-change history between snapshots and the change reports. GitHub Actions rebuilds it from
+speed matrix, change history between snapshots and the change reports. GitHub Actions rebuilds it from
 `site/` whenever the inventory or reports change on `main`, and daily as a fallback. To
 preview locally, run `python3 site/build.py` and open `site/index.html`.
 

@@ -11,6 +11,20 @@ on `main`.
 
 ### Changed
 
+- The report page speed matrix now classifies products by the speed of a single link
+  (logical port) instead of the highest port or module speed. Devices appear in every
+  speed they support, including breakouts, taken from `port_counts`, documented
+  supported speeds and cage speeds. For example,
+  SN5610 appears at 800G, 400G, 200G, 100G and 25G. LinkX products appear at the speed of
+  each link they carry (`interface_speed`): twin-port 1.6T transceivers are 2×800G and
+  move from 1.6T to 800G, and the 2×2×200G AOC splitters move to 200G. The matrix has no
+  totals, since one device can appear in several rows. Catalog details show "Link speeds",
+  and the `speed=` filter matches any supported link speed. Limitations: aggregate
+  figures (e.g. "up to 1.6 Tb/s per GPU") are not used, and "up to" speeds do not imply
+  lower ones. LinkX products no longer for sale have no link-level data and are left out.
+  MCA4K00/MCA4K50 remain at 1.6T because the inventory describes them as one 1600G link. Validation: the build ran locally, and a Chromium check of
+  rows, hover, cell-to-catalog filtering, details and dark/light layouts showed no
+  console errors.
 - The report page workflow now links `index.html` to `data.js?v=<content hash>`. A browser
   can no longer combine a fresh page with a cached `data.js` from an earlier build (GitHub
   Pages caches files for 10 minutes), which had shown Polish category labels and "do … m"

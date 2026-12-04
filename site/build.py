@@ -93,36 +93,49 @@ def as_list(v):
 
 SPEED_CLASSES = ["1.6T", "800G", "400G", "200G", "100G", "50G", "40G", "25G", "10G", "1G"]
 IB_GEN = {"XDR": 800, "NDR": 400, "HDR": 200, "EDR": 100}
-SPEED_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(T|G)(?:b/s|bps|bE|E|b|\b)", re.I)
+SPEEDS_RE = re.compile(r"(\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)*)\s*(T|G)(?:b/s|bps|bE|E|b|\b)", re.I)
 
 
-def gbps(text):
-    """Highest speed in Gb/s mentioned in a text (e.g. '2x800 Gb/s', 'up to 1.6 Tb/s', 'XDR')."""
-    text = re.sub(r"\d+(?:\.\d+)?\s*G\s*SerDes", "", text or "", flags=re.I)  # lane rate, not a port speed
-    vals = [float(n) * (1000 if u.upper() == "T" else 1) for n, u in SPEED_RE.findall(text)]
-    vals += [v for k, v in IB_GEN.items() if re.search(rf"\b{k}\b", text or "")]
-    return max(vals) if vals else None
+def all_gbps(text):
+    """Every speed in Gb/s mentioned in a text: '2x800 Gb/s' -> {800}, '100/200 Gb/s' -> {100, 200}, 'NDR' -> {400}."""
+    text = re.sub(r"\d+(?:\.\d+)?\s*G\s*SerDes", "", text or "", flags=re.I)  # lane rate, not a link speed
+    vals = set()
+    for nums, unit in SPEEDS_RE.findall(text):
+        for n in nums.split("/"):
+            vals.add(float(n) * (1000 if unit.upper() == "T" else 1))
+    vals.update(v for k, v in IB_GEN.items() if re.search(rf"\b{k}\b", text))
+    return vals
 
 
-def speed_class(p, r):
-    """Per-port speed class: highest native port speed (switches, DPUs, NICs) or module speed (LinkX)."""
-    if p["scope"] == "ufm":
-        return None  # management appliances: fabric generation, not a port speed
-    v = None
-    pc = r.get("port_counts")
-    if isinstance(pc, dict):
-        v = gbps(" ".join(k for k in pc if re.match(r"\d", k)))
-    if v is None and r.get("module_interfaces"):
-        v = gbps(" ".join(str(m.get("speed") or "") for m in r["module_interfaces"] if isinstance(m, dict)))
-    if v is None:
-        v = gbps(str(r.get("speed") or ""))
-    if v is None:
-        return None
+def to_class(v):
     for c in SPEED_CLASSES:
-        cv = 1600 if c == "1.6T" else int(c[:-1])
-        if v >= cv:
+        if v >= (1600 if c == "1.6T" else int(c[:-1])):
             return c
-    return "1G"
+    return None
+
+
+def link_speeds(p, r):
+    """Speed classes of a single link (logical port) the record supports.
+
+    Devices: every supported port speed, including breakouts (port_counts, documented supported
+    speeds and cage speeds). LinkX: the speed of each link the
+    module or cable carries (a twin-port 1.6T module is 2x800G -> 800G). Aggregate figures such as
+    'up to 1.6 Tb/s per GPU' are not used when port-level data exists.
+    """
+    if p["scope"] in ("ufm", "eol"):
+        return []  # management appliances; retired LinkX records have no link-level data
+    vals = set()
+    if p["scope"] in ("transceivers", "aoc", "copper"):
+        vals = all_gbps(str(r.get("interface_speed") or "")) or all_gbps(str(r.get("speed") or ""))
+    else:
+        pc = r.get("port_counts")
+        if isinstance(pc, dict):
+            vals |= all_gbps(" ".join(k for k in pc if re.match(r"\d", k)))
+        vals |= all_gbps(" ".join(as_list(p.get("speeds"))))
+        vals |= all_gbps(" ".join(str(m.get("speed") or "") for m in r.get("module_interfaces") or [] if isinstance(m, dict)))
+        if not vals:
+            vals = all_gbps(str(r.get("speed") or ""))
+    return [c for c in SPEED_CLASSES if c in {to_class(v) for v in vals}]
 
 
 def fabrics(p, r):
@@ -403,7 +416,7 @@ def main():
     prods = snapshot_products(d)
     for p in prods:
         r = p.pop("raw", None) or {}
-        p["sc"] = speed_class(p, r)
+        p["ls"] = link_speeds(p, r)
         p["fab"] = fabrics(p, r)
     scopes = [{"id": s, "label": l} for s, l, _ in SCOPES] + [{"id": s, "label": l} for s, l in LINKX_SCOPES]
     scopes.append({"id": "eol", "label": "LinkX no longer for sale"})
