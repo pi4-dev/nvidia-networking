@@ -1,0 +1,376 @@
+#!/usr/bin/env python3
+"""Buduje site/data.js – dane strony z raportem o sprzęcie NVIDIA Networking.
+
+Źródła:
+  * data/nvidia-interconnects.json            – bieżący snapshot inventory,
+  * historia git tego pliku (jeśli dostępna)  – liczby produktów i zmiany między snapshotami,
+  * 20RR/MM/nvidia_interconnects_*.md          – raporty zmian (linki i podgląd).
+
+Użycie:  python3 site/build.py
+Bez zależności spoza biblioteki standardowej. Przy płytkim klonie (brak historii)
+strona pokazuje tylko bieżący snapshot i raporty.
+"""
+import html
+import json
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = "data/nvidia-interconnects.json"
+OUT = Path(__file__).resolve().parent / "data.js"
+REPO = "https://github.com/pi4-dev/nvidia-networking"
+BLOB = REPO + "/blob/main/"
+
+# Kategorie strony: (id, etykieta, klucz w JSON)
+SCOPES = [
+    ("ethernet", "Przełączniki Ethernet", "ethernet"),
+    ("infiniband", "InfiniBand i urządzenia", "infiniband"),
+    ("photonics", "Silicon Photonics", "silicon_photonics"),
+    ("dpu", "DPU BlueField", "dpu"),
+    ("supernic", "SuperNIC", "supernic"),
+    ("adapters", "Karty sieciowe ConnectX", "network_adapters"),
+    ("ufm", "Urządzenia UFM", "ufm_appliances"),
+]
+LINKX_SCOPES = [("transceivers", "LinkX – transceivery"), ("aoc", "LinkX – AOC"), ("copper", "LinkX – miedź (DAC/ACC)")]
+LINKX_CAT = {"Transceiver": "transceivers", "AOC": "aoc", "Copper": "copper"}
+PIC_SCOPES = {"ethernet": "ethernet_switching", "infiniband": "infiniband_and_appliances",
+              "photonics": "infiniband_and_appliances", "dpu": "dpu", "supernic": "supernic"}
+
+
+def rows(block, fields_key="fields", items_key="items"):
+    """Zamienia {fields, items:[[...]]} na listę słowników (toleruje też wiersze-słowniki)."""
+    if not isinstance(block, dict):
+        return []
+    fields = block.get(fields_key) or []
+    out = []
+    for it in block.get(items_key) or []:
+        if isinstance(it, dict):
+            out.append(dict(it))
+        elif isinstance(it, list):
+            out.append(dict(zip(fields, it)))
+    return out
+
+
+def linkx_rows(lx, key):
+    fields = lx.get("detailed_interconnect_fields") or lx.get("transceiver_fields") or []
+    return rows({"fields": fields, "items": lx.get(key) or []})
+
+
+def iface_text(mi):
+    if not mi:
+        return ""
+    parts = []
+    for m in mi:
+        if not isinstance(m, dict):
+            parts.append(str(m))
+            continue
+        s = (f"{m['count']}× " if m.get("count") else "") + (m.get("interface_type") or "?")
+        if m.get("speed"):
+            s += f" ({m['speed']})"
+        if m.get("applies_to"):
+            s += f" [{m['applies_to']}]"
+        if m.get("role"):
+            s += f" – {m['role']}"
+        parts.append(s)
+    return "; ".join(parts)
+
+
+def reach_text(r):
+    if isinstance(r, dict):
+        bits = [f"{k.replace('_m', '')}: {v} m" if k != "max_m" else f"do {v} m" for k, v in r.items() if v is not None]
+        return ", ".join(bits)
+    return "" if r is None else str(r)
+
+
+def as_list(v):
+    if v is None:
+        return []
+    return v if isinstance(v, list) else [v]
+
+
+def snapshot_products(d):
+    """Produkty do katalogu i porównań. Klucz = scope|model[|variant]."""
+    prods = []
+    for sid, _label, key in SCOPES:
+        pic = (d.get("port_interface_compatibility") or {}).get(PIC_SCOPES.get(sid, ""), {})
+        for r in rows(d.get(key)):
+            model = r.get("model") or "?"
+            comp = pic.get(model) if isinstance(pic, dict) else None
+            prods.append({
+                "k": f"{sid}|{model}",
+                "scope": sid,
+                "category": r.get("category") or "",
+                "model": model,
+                "family": r.get("family") or "",
+                "status": r.get("status") or "",
+                "speed": r.get("speed") or r.get("network_interface") or "",
+                "ifaces": iface_text(r.get("module_interfaces")) or r.get("connectors") or r.get("interface_type") or "",
+                "throughput": r.get("throughput") or "",
+                "height": r.get("height") or "",
+                "cooling": r.get("cooling") or "",
+                "opn": as_list(r.get("part_numbers")),
+                "legacy": r.get("legacy_opn") or "",
+                "desc": r.get("description") or "",
+                "url": r.get("source_url") or "",
+                "compat": as_list(r.get("compatibility")),
+                "availability": r.get("availability") or "",
+                "accepted": as_list((comp or {}).get("accepted_pluggables")),
+                "speeds": as_list((comp or {}).get("supported_speeds")),
+                "raw": r,
+            })
+    lx = d.get("linkx") or {}
+    for sid, _label in LINKX_SCOPES:
+        for r in linkx_rows(lx, sid):
+            model = r.get("model") or "?"
+            variant = r.get("variant") or ""
+            prods.append({
+                "k": f"{sid}|{model}|{variant}",
+                "scope": sid,
+                "category": r.get("category") or "",
+                "model": model,
+                "family": variant,
+                "status": r.get("status") or "",
+                "speed": r.get("speed") or "",
+                "ifaces": " · ".join(x for x in [
+                    (f"{r['interface_count']}× {r.get('interface_speed') or ''}".strip() if r.get("interface_count") else ""),
+                    r.get("interface_type") or "", r.get("interface_connector") or ""] if x),
+                "medium": r.get("medium") or "",
+                "reach": reach_text(r.get("reach")),
+                "fabric": as_list(r.get("fabric_compatibility")),
+                "opn": as_list(r.get("part_numbers")),
+                "legacy": r.get("legacy_opn") or "",
+                "desc": r.get("description") or "",
+                "url": r.get("source_url") or "",
+                "raw": r,
+            })
+    pf = lx.get("product_fields") or []
+    for r in rows({"fields": pf, "items": lx.get("no_longer_for_sale") or []}):
+        model = r.get("model") or "?"
+        prods.append({
+            "k": f"eol|{model}",
+            "scope": "eol",
+            "category": r.get("category") or "",
+            "model": model,
+            "family": "",
+            "status": "no_longer_for_sale",
+            "speed": r.get("speed") or "",
+            "ifaces": "",
+            "opn": as_list(r.get("part_numbers")),
+            "legacy": r.get("legacy_opn") or "",
+            "desc": r.get("description") or "",
+            "url": r.get("source_url") or "",
+            "raw": r,
+        })
+    return prods
+
+
+def history_keys(d):
+    """Uproszczony widok do porównań między snapshotami (poziom produktu, bez wariantów LinkX)."""
+    out = {}
+    for sid, _l, key in SCOPES:
+        for r in rows(d.get(key)):
+            out[f"{sid}|{r.get('model')}"] = (r, r.get("model"), sid)
+    lx = d.get("linkx") or {}
+    pf = lx.get("product_fields") or []
+    for part, active in (("active", True), ("no_longer_for_sale", False)):
+        for r in rows({"fields": pf, "items": lx.get(part) or []}):
+            sid = LINKX_CAT.get(r.get("category"), "linkx")
+            out[f"linkx|{r.get('model')}"] = (r, r.get("model"), sid if active else "eol")
+    # szczegóły LinkX (zasięg, złącza) dokładamy do porównania „zmienionych”
+    for sid, _l in LINKX_SCOPES:
+        for r in linkx_rows(lx, sid):
+            k = f"linkx|{r.get('model')}"
+            if k in out:
+                out[k] = ({**out[k][0], "_detail_" + str(r.get("variant")): r}, out[k][1], out[k][2])
+    return out
+
+
+def count_by_scope(d):
+    c = {}
+    for sid, _l, key in SCOPES:
+        c[sid] = len(rows(d.get(key)))
+    lx = d.get("linkx") or {}
+    for sid, _l in LINKX_SCOPES:
+        c[sid] = len(lx.get(sid) or [])
+    c["eol"] = len(lx.get("no_longer_for_sale") or [])
+    return c
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True).stdout
+
+
+def history():
+    """Lista snapshotów z historii git (ostatni commit dla każdej daty snapshotu)."""
+    try:
+        log = git("log", "--format=%H %cI", "--", DATA).split("\n")
+    except Exception as e:  # brak gita / nie repozytorium
+        print(f"historia git niedostępna: {e}", file=sys.stderr)
+        return []
+    snaps = {}
+    for line in log:  # od najnowszego
+        if not line.strip():
+            continue
+        sha, when = line.split(" ", 1)
+        try:
+            d = json.loads(git("show", f"{sha}:{DATA}"))
+        except Exception:
+            continue
+        date = d.get("snapshot_date") or when[:10]
+        if date not in snaps:
+            snaps[date] = (sha, d)
+    out = []
+    prev = prev_schema = None
+    for date in sorted(snaps):
+        sha, d = snaps[date]
+        keys = history_keys(d)
+        entry = {"date": date, "sha": sha[:7], "schema": d.get("schema_version"),
+                 "counts": count_by_scope(d), "added": [], "removed": [], "changed": []}
+        if prev is not None:
+            for k, (r, m, sid) in keys.items():
+                if k not in prev:
+                    entry["added"].append({"model": m, "scope": sid})
+                elif json.dumps(prev[k][0], sort_keys=True) != json.dumps(r, sort_keys=True) or prev[k][2] != sid:
+                    entry["changed"].append({"model": m, "scope": sid, "fields": diff_fields(prev[k][0], r)})
+            for k, (r, m, sid) in prev.items():
+                if k not in keys:
+                    entry["removed"].append({"model": m, "scope": sid})
+            entry["schema_changed"] = prev_schema != d.get("schema_version")
+        else:
+            entry["first"] = True
+        prev, prev_schema = keys, d.get("schema_version")
+        out.append(entry)
+    return out
+
+
+def diff_fields(a, b):
+    ks = sorted(set(a) | set(b))
+    out = []
+    for k in ks:
+        if json.dumps(a.get(k), sort_keys=True) != json.dumps(b.get(k), sort_keys=True):
+            out.append("szczegóły LinkX" if k.startswith("_detail_") else k)
+    return sorted(set(out))
+
+
+# --- minimalny konwerter Markdown → HTML dla raportów zmian -------------------
+INLINE_CODE = re.compile(r"`([^`]+)`")
+LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
+BARE = re.compile(r"(?<![\"'>=])(https?://[^\s<)|]+[^\s<)|.,;:])")
+
+
+def inline(s):
+    codes = []
+
+    def keep(m):
+        codes.append(m.group(1))
+        return f"\x00{len(codes) - 1}\x00"
+
+    s = INLINE_CODE.sub(keep, s)
+    s = html.escape(s)
+    s = LINK.sub(lambda m: f'<a href="{m.group(2)}" rel="noopener">{m.group(1)}</a>', s)
+    s = BARE.sub(lambda m: f'<a href="{m.group(1)}" rel="noopener">{m.group(1)}</a>', s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", s)
+    return re.sub(r"\x00(\d+)\x00", lambda m: f"<code>{html.escape(codes[int(m.group(1))])}</code>", s)
+
+
+def md_to_html(text):
+    out, para, lst, table = [], [], [], []
+
+    def flush():
+        if para:
+            out.append("<p>" + inline(" ".join(para)) + "</p>")
+            para.clear()
+        if lst:
+            out.append("<ul>" + "".join(f"<li>{inline(x)}</li>" for x in lst) + "</ul>")
+            lst.clear()
+        if table:
+            body = [r for r in table if not re.fullmatch(r"\|?[\s:|-]+\|?", r)]
+            cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in body]
+            if cells:
+                h = "".join(f"<th>{inline(c)}</th>" for c in cells[0])
+                b = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in cells[1:])
+                out.append(f'<div class="tblwrap"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>')
+            table.clear()
+
+    for line in text.splitlines():
+        s = line.rstrip()
+        if not s.strip():
+            flush()
+            continue
+        m = re.match(r"^(#{1,6})\s+(.*)", s)
+        if m:
+            flush()
+            lvl = min(len(m.group(1)) + 1, 6)  # h1 raportu → h2 na stronie
+            out.append(f"<h{lvl}>{inline(m.group(2))}</h{lvl}>")
+            continue
+        if s.lstrip().startswith("|"):
+            if (para or lst) and not table:
+                flush()  # zakończ akapit/listę przed tabelą
+            table.append(s.strip())
+            continue
+        if table:
+            flush()
+        m = re.match(r"^\s*(?:[-*]|\d+\.)\s+(.*)", s)
+        if m:
+            if para:
+                out.append("<p>" + inline(" ".join(para)) + "</p>")
+                para.clear()
+            lst.append(m.group(1))
+            continue
+        if lst and line.startswith(("  ", "\t")):
+            lst[-1] += " " + s.strip()
+            continue
+        if lst:
+            flush()
+        para.append(s.strip())
+    flush()
+    return "\n".join(out)
+
+
+def reports():
+    out = []
+    for p in sorted(ROOT.glob("20[0-9][0-9]/[0-1][0-9]/nvidia_interconnects_*.md")):
+        m = re.search(r"(\d{4}-\d{2}-\d{2})", p.name)
+        if not m:
+            continue
+        text = p.read_text(encoding="utf-8")
+        title = next((l.lstrip("# ").strip() for l in text.splitlines() if l.startswith("# ")), p.stem)
+        out.append({"date": m.group(1), "path": p.relative_to(ROOT).as_posix(), "title": title,
+                    "html": md_to_html(text)})
+    return sorted(out, key=lambda r: r["date"], reverse=True)
+
+
+def main():
+    d = json.loads((ROOT / DATA).read_text(encoding="utf-8"))
+    prods = snapshot_products(d)
+    for p in prods:
+        p.pop("raw", None)
+    scopes = [{"id": s, "label": l} for s, l, _ in SCOPES] + [{"id": s, "label": l} for s, l in LINKX_SCOPES]
+    scopes.append({"id": "eol", "label": "LinkX – wycofane ze sprzedaży"})
+    payload = {
+        "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "repo": REPO,
+        "blob": BLOB,
+        "snapshot": d.get("snapshot_date"),
+        "generated_at": d.get("generated_at"),
+        "schema": d.get("schema_version"),
+        "summary": d.get("summary") or {},
+        "sources": d.get("sources") or {},
+        "notes": d.get("notes") or [],
+        "scopes": scopes,
+        "products": prods,
+        "history": history(),
+        "reports": reports(),
+    }
+    js = "window.INVENTORY = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    OUT.write_text(js, encoding="utf-8")
+    print(f"{OUT.relative_to(ROOT)}: snapshot {payload['snapshot']}, {len(prods)} pozycji, "
+          f"{len(payload['history'])} snapshotów w historii, {len(payload['reports'])} raportów")
+
+
+if __name__ == "__main__":
+    main()
