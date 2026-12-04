@@ -160,6 +160,21 @@ on `main`.
 
 ### Added
 
+- Speed matrix on the hardware report page: a table of current products by speed
+  class (1.6T to 25G) and device type. The speed class is the highest per-port speed;
+  for LinkX it is the module speed, so a twin-port 1.6T module counts as 1.6T. Cells are
+  shaded by count, list their models on hover and open the catalog filtered by type,
+  speed and fabric (new `speed=` and `fabric=` link parameters, removable filter
+  pills). Matrix filters are All fabrics / Ethernet / InfiniBand and "Include retired".
+  `site/build.py` derives the speed class and fabrics per record from `port_counts`,
+  `module_interfaces`, `speed` and descriptions; SerDes lane rates are ignored. Catalog
+  details show the speed class. Limitations: UFM appliances and records without a port
+  speed (UFM software, Spectrum-X Ethernet Photonics, BlueField-4 STX) are listed under
+  the matrix instead of counted. Records that state no fabric (e.g. BlueField-3 DPU)
+  appear only under "All fabrics". Validation: the build ran locally, and a Chromium
+  check covered the counts (86 current records), the hover list, cell-to-catalog
+  filtering and links, fabric and retired toggles, dark/light/mobile layouts and no
+  console errors.
 - Hardware report page for GitHub Pages (`site/`, workflow `report-pages.yml`), published
   at https://pi4-dev.github.io/nvidia-networking/ in the same way as the `newsy` timeline.
   `site/build.py` (standard library only) turns `data/nvidia-interconnects.json`, its git
