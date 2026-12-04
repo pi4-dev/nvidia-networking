@@ -234,8 +234,8 @@ releases. Historical dates below come from their referenced commits. The `v0.01`
   mechanics, fabric, mode and capacity pass, but electrical lanes, lane rate and FEC are
   not documented. Products that cannot be confirmed are listed separately with the
   missing data; incompatible products are hidden. The report workflow installs the
-  validator's hash-locked dependencies and also rebuilds on validator app or data
-  changes. If the validator rejects the catalog, the page says compatibility data is
+  validator's hash-locked dependencies (a block `run:` keeps the `:all:` flag valid in
+  YAML) and also rebuilds on validator app or data changes. If the validator rejects the catalog, the page says compatibility data is
   unavailable and the build logs a warning. Limitations: only one host port is checked
   (not complete A-to-B links), devices without a pluggable port profile (UFM, BlueField-4
   STX, CPO switches) show no list, and the 107 fits and 209 unconfirmed results cover
