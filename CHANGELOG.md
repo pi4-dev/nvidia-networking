@@ -13,6 +13,15 @@ releases. Historical dates below come from their referenced commits. The `v0.01`
 
 ### Changed
 
+- Hardware report page (https://pi4-dev.github.io/nvidia-networking/) is now in English,
+  including category and status labels, dates, the workflow name and `site/build.py`
+  output. The catalog hides retired products (EoL, legacy, no longer for sale) by default
+  with the new "Current" status filter. "All statuses" or "Retired only" shows them, and
+  clicking a category bar in the overview shows all of its records. Filter links are now
+  `#catalog&cat=…&status=all|retired&q=…`, which replaces the Polish `#katalog&kat=…`
+  anchors. Validation: the build ran locally, and a Chromium check showed 99 of 135
+  records by default, 135 with "All statuses", 36 with "Retired only", working hash
+  filters and no console errors.
 - Inventory snapshot 2026-11-28 (schema v10, unchanged; report
   `2026/11/nvidia_interconnects_2026-11-28.md`): DPU `BlueField-4 DPU` is now sourced from its
   new hardware user guide (`bf4dpu`, first public release November 2026). It gains NVIDIA OPNs
