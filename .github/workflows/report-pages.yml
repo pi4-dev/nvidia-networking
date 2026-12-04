@@ -1,4 +1,4 @@
-name: Raport sprzętu → GitHub Pages
+name: Hardware report → GitHub Pages
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
       - 'site/**'
       - '.github/workflows/report-pages.yml'
   schedule:
-    - cron: '23 6 * * *'   # codzienne zabezpieczenie, gdyby push nie uruchomił budowania
+    - cron: '23 6 * * *'   # daily fallback in case a push did not trigger a build
   workflow_dispatch:
 
 permissions:
@@ -30,13 +30,13 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          fetch-depth: 0   # pełna historia: zmiany między snapshotami inventory
+          fetch-depth: 0   # full history: changes between inventory snapshots
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
-      - name: Generuj dane raportu
+      - name: Generate report data
         run: python3 site/build.py
-      - name: Przygotuj stronę
+      - name: Assemble site
         run: |
           mkdir -p _site
           cp site/index.html site/data.js site/favicon.svg network_equipment.xlsx _site/
