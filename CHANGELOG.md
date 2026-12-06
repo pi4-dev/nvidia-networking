@@ -11,6 +11,48 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-06, schema v11 (report
+  `2026/12/nvidia_interconnects_2026-12-06.md`). This run covers every hardware manual
+  linked from the NVIDIA index tabs, including EoL, legacy, OCP and products no longer for
+  sale, and backfills what earlier runs left out of scope. 281 records added: 196 ConnectX
+  adapter SKUs (ConnectX-4/4 Lx/5/6/6 Dx/6 Lx/7 PCIe, OCP 2.0/3.0, Socket Direct,
+  Multi-Host, ConnectX-8/9 OCP 3.0 and accessory kits), 52 BlueField records
+  (BlueField-3 per model; BlueField-2, BF2500 and BF1600 per SKU), 21 InfiniBand
+  records (QM9700/QM9701/QM9790, QM87xx, SB77x0 switches and routers, TQ8100/TQ8200,
+  CS7500/CS7520/CS8500 chassis and CS75x0 blades), 7 Ethernet switches (SN2010, SN2100,
+  SN2410, SN2700, SN2740, SN3700, SN3700C), 4 BlueField-3 SuperNIC models and the UFM-SDN
+  Gen 2.0 appliance. Seven family-level records (`ConnectX-6`, `ConnectX-6 Dx`,
+  `ConnectX-6 Lx`, `ConnectX-7`, `BlueField-3 DPU`, `BlueField-3 SuperNIC`,
+  `QM9700 family`) are replaced by these per-SKU or per-model records. Statuses now come
+  from the manuals' lifecycle columns: `MP`, `pre_release` (P-Rel), `engineering_sample`,
+  `prototype`, `end_of_life`, `end_of_support`. Adapters on the Legacy tab without a
+  lifecycle column are `legacy`, and records with no published lifecycle stay `documented`.
+  Schema v11 adds `form_factor`, `host_interface`, `protocols` and `sku_lifecycle` to
+  adapters, DPUs and SuperNICs. It adds `sku_lifecycle` to switches, photonics and UFM,
+  `replacement_parts` to InfiniBand records and `module_interfaces` to UFM appliances.
+  LinkX QSA adapters and MFP7E fibers now use category `Accessory`, and LinkX per-length
+  legacy OPNs are added to `legacy_opn`. Fix: `SN4600` is now the 200GbE 64x QSFP56
+  model with EOL SKUs `MSN4600-VS2FC/RC`. Before, it repeated the SN4600C data.
+  `site/build.py` reads the new fields unchanged. Validation: a completeness script found
+  every one of the 132 linked hardware manuals with ≥1 record and every ordering-table
+  OPN in the JSON. Limitations: 90 older PCIe adapter SKUs record only "PCIe card", because
+  the tables give no bracket height class. CS7500, CS7520 and CS8500 are chassis-level
+  records, because their manuals have no system ordering table. LinkX detail records were
+  not re-compared field by field. Accepted modules are not recorded for the backfilled EoL
+  switches.
+- Report page: a global "Show EoL / retired" switch in the sticky navigation bar replaces
+  the per-view retired options. While it is off (the default), retired products (EoL, end of
+  support, legacy, no longer for sale) are hidden in every view: summary tiles and lead,
+  category bars, the inventory trend (new `counts_current` per snapshot), latest changes,
+  change history (changes to retired products are hidden with a count), catalog and speed
+  matrix. The setting is kept in the address as `?retired=1`. Choosing "All statuses" or
+  "Retired only" in the catalog, or opening a link with `status=all|retired`, turns it on.
+  New status labels: pre-release, engineering sample, end of support. These `site/` changes
+  reached `main` in commit `64a3394` (by mistake, together with the report correction).
+  Before this entry, that commit had no changelog entry. Validation: Chromium check
+  showed 261 of 409 records by default and 409 with the switch on, the URL parameter
+  working, and no console errors.
+
 - The report page speed matrix now classifies products by the speed of a single link
   (logical port) instead of the highest port or module speed. Devices appear in every
   speed they support, including breakouts, taken from `port_counts`, documented
