@@ -36,6 +36,8 @@ SCOPES = [
 ]
 LINKX_SCOPES = [("transceivers", "LinkX transceivers"), ("aoc", "LinkX AOCs"), ("copper", "LinkX copper (DAC/ACC)")]
 LINKX_CAT = {"Transceiver": "transceivers", "AOC": "aoc", "Copper": "copper"}
+# Statuses treated as retired; the page hides these by default in every view.
+RETIRED = {"no_longer_for_sale", "end_of_life", "end_of_support", "legacy", "eol"}
 PIC_SCOPES = {"ethernet": "ethernet_switching", "infiniband": "infiniband_and_appliances",
               "photonics": "infiniband_and_appliances", "dpu": "dpu", "supernic": "supernic"}
 
@@ -255,15 +257,21 @@ def history_keys(d):
     return out
 
 
-def count_by_scope(d):
+def count_by_scope(d, current_only=False):
+    """Records per page category; current_only leaves out retired records."""
+    ok = (lambda r: (r.get("status") or "") not in RETIRED) if current_only else (lambda r: True)
     c = {}
     for sid, _l, key in SCOPES:
-        c[sid] = len(rows(d.get(key)))
+        c[sid] = sum(1 for r in rows(d.get(key)) if ok(r))
     lx = d.get("linkx") or {}
     for sid, _l in LINKX_SCOPES:
-        c[sid] = len(lx.get(sid) or [])
-    c["eol"] = len(lx.get("no_longer_for_sale") or [])
+        c[sid] = sum(1 for r in linkx_rows(lx, sid) if ok(r))
+    c["eol"] = 0 if current_only else len(lx.get("no_longer_for_sale") or [])
     return c
+
+
+def is_retired(r, sid):
+    return sid == "eol" or (r.get("status") or "") in RETIRED
 
 
 def git(*args):
@@ -295,16 +303,19 @@ def history():
         sha, d = snaps[date]
         keys = history_keys(d)
         entry = {"date": date, "sha": sha[:7], "schema": d.get("schema_version"),
-                 "counts": count_by_scope(d), "added": [], "removed": [], "changed": []}
+                 "counts": count_by_scope(d), "counts_current": count_by_scope(d, True),
+                 "added": [], "removed": [], "changed": []}
         if prev is not None:
             for k, (r, m, sid) in keys.items():
                 if k not in prev:
-                    entry["added"].append({"model": m, "scope": sid})
+                    entry["added"].append({"model": m, "scope": sid, "ret": is_retired(r, sid)})
                 elif json.dumps(prev[k][0], sort_keys=True) != json.dumps(r, sort_keys=True) or prev[k][2] != sid:
-                    entry["changed"].append({"model": m, "scope": sid, "fields": diff_fields(prev[k][0], r)})
+                    # retired = retired both before and after (a product that becomes retired is shown)
+                    entry["changed"].append({"model": m, "scope": sid, "fields": diff_fields(prev[k][0], r),
+                                             "ret": is_retired(r, sid) and is_retired(prev[k][0], prev[k][2])})
             for k, (r, m, sid) in prev.items():
                 if k not in keys:
-                    entry["removed"].append({"model": m, "scope": sid})
+                    entry["removed"].append({"model": m, "scope": sid, "ret": is_retired(r, sid)})
             entry["schema_changed"] = prev_schema != d.get("schema_version")
         else:
             entry["first"] = True
@@ -432,6 +443,7 @@ def main():
         "notes": d.get("notes") or [],
         "scopes": scopes,
         "speed_classes": SPEED_CLASSES,
+        "retired_statuses": sorted(RETIRED),
         "products": prods,
         "history": history(),
         "reports": reports(),

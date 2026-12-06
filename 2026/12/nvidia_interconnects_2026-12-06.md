@@ -369,7 +369,7 @@ New schema v11 fields filled on existing records (not product changes): sku_life
 
 ## Coverage gaps
 
-- None for hardware manuals: all 131 hardware manuals linked from the index pages were downloaded and each has ≥1 record; every NVIDIA SKU / legacy OPN in their ordering tables is in the JSON.
+- None for hardware manuals: all 132 hardware manuals linked from the index pages were downloaded and each has ≥1 record; every NVIDIA SKU / legacy OPN in their ordering tables is in the JSON.
 - CS8500 (cs8500sysum), CS7500 and CS7520 (cs7500edr, cs7520edr): the manuals have no system ordering table, so the chassis are family-level records; CS75x0 replacement-part OPNs (leaf/spine blades, management module as records; PSU, fans, blanks, kits as `replacement_parts`) are recorded.
 - Adapter form factor: 90 ConnectX-4/5/6 PCIe SKUs are recorded as "PCIe card" because their ordering tables do not state the bracket height class (HHHL/FHHL); host interface, ports and speeds are recorded.
 - Not refreshed this run: LinkX detailed attribute records (reach, medium, fabric) were not re-compared field by field; `port_interface_compatibility` (accepted modules) was not created for the backfilled EoL switches; UFM `MUA970D` OSFP port count is not stated in its manual.
@@ -377,7 +377,7 @@ New schema v11 fields filled on existing records (not product changes): sku_life
 
 ## Questions for you
 
-- UFM software manuals linked from the UFM appliances page (ufmxdrenterpriseappsw, ufmxdrdcenterpriseappsw, ufmcyberai, ufmxdrcyberaiappsw, ufmenterpriseappliancesw, ufmsdnappswum, ufmsdnappcli, ufmsdn25apphw) are not hardware manuals and are not inventoried. Should they be tracked?
+- UFM software manuals linked from the UFM appliances page (ufmxdrenterpriseappsw, ufmxdrdcenterpriseappsw, ufmcyberai, ufmxdrcyberaiappsw, ufmenterpriseappliancesw, ufmsdnappswum, ufmsdnappcli) are not hardware manuals and are not inventoried. Should they be tracked?
 - Accessory OPNs (adapter auxiliary kits `930-9XAX6-0025-000`, cable extender `930-9XCBL-000A-000`, BlueField-2 accessory kits) and CS75x0 field-replaceable parts are now in the inventory. Keep them, or move them to a separate accessories list?
 - The UFM-SDN Gen 2.0 manual labels its SKUs (MUA9402E-2SF-*) as model "MUA950", the same model name as the Gen 2.5 appliance; it is stored as `MUA950 (UFM-SDN Gen 2.0)`. OK?
 

@@ -58,6 +58,10 @@ nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
 nav.tabs a{padding:10px 12px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;font-size:14px}
 nav.tabs a:hover{color:var(--text)}
 nav.tabs a.on{color:var(--text);border-bottom-color:var(--brand)}
+nav.tabs .retsw{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;margin-block:4px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);white-space:nowrap;cursor:pointer;background:var(--card)}
+nav.tabs .retsw.on{border-color:var(--brand);color:var(--text)}
+nav.tabs .retsw input{accent-color:var(--brand);margin:0}
+.retnote{font-size:13px;color:var(--muted);margin:6px 0 0}
 
 section{padding:26px 0 8px}
 h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
@@ -203,6 +207,7 @@ footer{color:var(--faint);font-size:13px;padding:30px 0 40px;border-top:1px soli
   <a href="#catalog" data-sec="catalog">Catalog</a>
   <a href="#history" data-sec="history">Change history</a>
   <a href="#notes-sec" data-sec="notes-sec">Notes &amp; sources</a>
+  <label class="retsw" id="retsw" title="Retired products (EoL, end of support, legacy, no longer for sale) are hidden in every view unless this is on. The setting is kept in the page address (?retired=1)."><input type="checkbox" id="showret"> Show EoL / retired</label>
 </div></nav>
 
 <main class="wrap">
@@ -213,7 +218,7 @@ footer{color:var(--faint);font-size:13px;padding:30px 0 40px;border-top:1px soli
     <div class="grid2">
       <div class="card panel">
         <h3>Inventory size over time</h3>
-        <p class="hint">Records per snapshot (hardware + active LinkX, excluding LinkX no longer for sale).</p>
+        <p class="hint" id="trendhint">Records per snapshot.</p>
         <div class="chart" id="trend"></div>
       </div>
       <div class="card panel">
@@ -232,7 +237,6 @@ footer{color:var(--faint);font-size:13px;padding:30px 0 40px;border-top:1px soli
       <button class="chip on" data-fab="">All fabrics</button>
       <button class="chip" data-fab="ETH">Ethernet</button>
       <button class="chip" data-fab="IB">InfiniBand</button>
-      <label><input type="checkbox" id="mxret"> Include retired</label>
     </div>
     <div class="card">
       <div class="mx-wrap"><table class="mx" id="mx"></table></div>
@@ -242,7 +246,7 @@ footer{color:var(--faint);font-size:13px;padding:30px 0 40px;border-top:1px soli
 
   <section id="catalog">
     <h2>Catalog</h2>
-    <p class="lead">Search by model, family, OPN, interfaces and description. Click a row for details. Retired products (EoL, legacy, no longer for sale) are hidden by default; choose “All statuses” to show them. Filters can be shared as a link.</p>
+    <p class="lead">Search by model, family, OPN, interfaces and description. Click a row for details. Retired products (EoL, end of support, legacy, no longer for sale) are hidden on the whole page unless “Show EoL / retired” is on; choosing “All statuses” or “Retired only” turns it on. Filters can be shared as a link.</p>
     <div class="filters">
       <input type="search" id="q" placeholder="Search: e.g. SN5600, 900-9D3, OSFP, XDR, BlueField…" aria-label="Search the catalog">
       <select id="status" aria-label="Status">
@@ -297,11 +301,27 @@ const nf = new Intl.NumberFormat("en-GB");
 const fmtDate = s => s ? new Date(s + (s.length === 10 ? "T12:00:00" : "")).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"}) : "";
 const SCOPE = Object.fromEntries(D.scopes.map(s => [s.id, s.label]));
 const SCOPE_SHORT = {ethernet:"Ethernet",infiniband:"InfiniBand",photonics:"Photonics",dpu:"DPU",supernic:"SuperNIC",adapters:"ConnectX",ufm:"UFM",transceivers:"Transceiver",aoc:"AOC",copper:"Copper",eol:"LinkX retired",linkx:"LinkX"};
-const RETIRED = new Set(["no_longer_for_sale","end_of_life","legacy","eol"]);
+const RETIRED = new Set(D.retired_statuses || ["no_longer_for_sale","end_of_life","end_of_support","legacy","eol"]);
+/* --- global "Show EoL / retired" switch: off by default, kept in the URL as ?retired=1 --- */
+const G = {ret: new URLSearchParams(location.search).get("retired") === "1"};
+const vis = p => G.ret || !RETIRED.has(p.status);
+const visChg = a => G.ret || !a.ret;
+function setRet(on) {
+  G.ret = !!on;
+  const u = new URL(location.href);
+  if (G.ret) u.searchParams.set("retired", "1"); else u.searchParams.delete("retired");
+  history.replaceState(null, "", u.pathname + u.search + location.hash);
+  $("#showret").checked = G.ret; $("#retsw").classList.toggle("on", G.ret);
+  const wasDefault = state.status === DEFAULT_STATUS;
+  DEFAULT_STATUS = G.ret ? "" : "current";
+  if (!G.ret || wasDefault) state.status = G.ret ? "" : "current";
+  renderAll();
+}
 const ST = {
   active:["active","ok"], documented:["documented","ok"], MP:["mass production","ok"],
   planned:["planned","warn"], prototype:["prototype","warn"], EVT:["EVT","warn"], DVT:["DVT","warn"],
-  legacy:["legacy","off"], end_of_life:["EoL","bad"], no_longer_for_sale:["no longer for sale","bad"],
+  pre_release:["pre-release","warn"], engineering_sample:["engineering sample","warn"],
+  legacy:["legacy","off"], end_of_life:["EoL","bad"], end_of_support:["end of support","bad"], no_longer_for_sale:["no longer for sale","bad"],
 };
 const stHtml = s => { const [l, c] = ST[s] || [s || "—", "off"]; return `<span class="st ${c}">${esc(l)}</span>`; };
 
@@ -316,9 +336,7 @@ $("#theme").onclick = () => {
 
 /* --- header --- */
 const P = D.products;
-const hw = P.filter(p => !["transceivers","aoc","copper","eol"].includes(p.scope));
-const lxActive = P.filter(p => ["transceivers","aoc","copper"].includes(p.scope));
-const eol = P.filter(p => p.scope === "eol");
+const isHw = p => !["transceivers","aoc","copper","eol"].includes(p.scope);
 const H = D.history || [];
 const last = H[H.length - 1];
 $("#meta").innerHTML = [
@@ -329,35 +347,37 @@ $("#meta").innerHTML = [
   `<a class="pill" href="network_equipment.xlsx" download>Spreadsheet .xlsx</a>`,
   `<a class="pill" href="${D.repo}">GitHub</a>`,
 ].join("");
-const nRetiredHw = hw.filter(p => RETIRED.has(p.status)).length;
-$("#lead").textContent = `As of ${fmtDate(D.snapshot)}: ${nf.format(hw.length)} hardware products in ${new Set(hw.map(p => p.scope)).size} categories and ${nf.format(lxActive.length)} active LinkX cabling variants. This page rebuilds automatically after every inventory update.`;
-
-/* --- tiles --- */
-const opnCount = new Set(P.filter(p => p.scope !== "eol").flatMap(p => p.opn)).size;
-const lastChanges = last ? last.added.length + last.removed.length + last.changed.length : 0;
-const tiles = [
-  [hw.length, "Hardware products", `incl. ${nRetiredHw} retired / legacy`],
-  [lxActive.length, "Active LinkX variants", `${P.filter(p=>p.scope==="transceivers").length} transceivers · ${P.filter(p=>p.scope==="aoc").length} AOC · ${P.filter(p=>p.scope==="copper").length} copper`],
-  [eol.length, "LinkX no longer for sale", "kept for change tracking"],
-  [opnCount, "Unique NVIDIA OPNs", "NVIDIA part numbers"],
-  [lastChanges, "Changes in latest snapshot", last ? `${last.added.length} added · ${last.removed.length} removed · ${last.changed.length} changed` : "no history"],
-];
-$("#tiles").innerHTML = tiles.map(([v, l, h]) => `<div class="card tile"><div class="v">${nf.format(v)}</div><div class="l">${esc(l)}</div><div class="h">${esc(h)}</div></div>`).join("");
-
-/* --- category bars --- */
-const byScope = {}; P.forEach(p => byScope[p.scope] = (byScope[p.scope] || 0) + 1);
-const maxS = Math.max(...Object.values(byScope));
-$("#bars").innerHTML = D.scopes.filter(s => byScope[s.id]).map(s =>
-  `<div class="bar" data-scope="${s.id}" title="${esc(s.label)}: ${byScope[s.id]}" role="button" tabindex="0">
-     <span class="n">${esc(s.label)}</span><span class="t"><span class="f" style="width:${(byScope[s.id]/maxS*100).toFixed(1)}%"></span></span><span class="c">${byScope[s.id]}</span></div>`).join("");
-$("#bars").addEventListener("click", e => { const b = e.target.closest(".bar"); if (b) { state.scope = b.dataset.scope; state.status = ""; state.sc = state.fab = ""; state.q = ""; applyState(true); location.hash = hashOf(); $("#catalog").scrollIntoView(); } });
+function renderOverview() {
+  const V = P.filter(vis), hw = V.filter(isHw), lx = V.filter(p => ["transceivers","aoc","copper"].includes(p.scope));
+  const hiddenN = P.length - V.length, hiddenHw = P.filter(p => isHw(p) && !vis(p)).length;
+  $("#lead").textContent = `As of ${fmtDate(D.snapshot)}: ${nf.format(hw.length)} ${G.ret ? "" : "current "}hardware products in ${new Set(hw.map(p => p.scope)).size} categories and ${nf.format(lx.length)} ${G.ret ? "" : "current "}LinkX cabling variants` +
+    (G.ret ? " (retired products included)." : `. ${nf.format(hiddenN)} retired records (EoL, end of support, legacy, no longer for sale) are hidden — use “Show EoL / retired”.`) + " This page rebuilds automatically after every inventory update.";
+  const opnCount = new Set(V.flatMap(p => p.opn)).size;
+  const lc = last ? {a: last.added.filter(visChg).length, r: last.removed.filter(visChg).length, c: last.changed.filter(visChg).length} : null;
+  const nRetHw = hw.filter(p => RETIRED.has(p.status)).length;
+  const tiles = [
+    [hw.length, G.ret ? "Hardware products" : "Current hardware products", G.ret ? `incl. ${nRetHw} retired / legacy` : `${hiddenHw} retired hidden`],
+    [lx.length, G.ret ? "LinkX variants" : "Current LinkX variants", `${V.filter(p=>p.scope==="transceivers").length} transceivers · ${V.filter(p=>p.scope==="aoc").length} AOC · ${V.filter(p=>p.scope==="copper").length} copper`],
+    G.ret && [V.filter(p => p.scope === "eol").length, "LinkX no longer for sale", "kept for change tracking"],
+    [opnCount, "Unique NVIDIA OPNs", G.ret ? "all listed records" : "current records"],
+    [lc ? lc.a + lc.r + lc.c : 0, "Changes in latest snapshot", lc ? `${lc.a} added · ${lc.r} removed · ${lc.c} changed` : "no history"],
+  ].filter(Boolean);
+  $("#tiles").innerHTML = tiles.map(([v, l, h]) => `<div class="card tile"><div class="v">${nf.format(v)}</div><div class="l">${esc(l)}</div><div class="h">${esc(h)}</div></div>`).join("");
+  const byScope = {}; V.forEach(p => byScope[p.scope] = (byScope[p.scope] || 0) + 1);
+  const maxS = Math.max(1, ...Object.values(byScope));
+  $("#bars").innerHTML = D.scopes.filter(s => byScope[s.id]).map(s =>
+    `<div class="bar" data-scope="${s.id}" title="${esc(s.label)}: ${byScope[s.id]}" role="button" tabindex="0">
+       <span class="n">${esc(s.label)}</span><span class="t"><span class="f" style="width:${(byScope[s.id]/maxS*100).toFixed(1)}%"></span></span><span class="c">${byScope[s.id]}</span></div>`).join("");
+}
+$("#bars").addEventListener("click", e => { const b = e.target.closest(".bar"); if (b) { state.scope = b.dataset.scope; state.status = G.ret ? "" : DEFAULT_STATUS; state.sc = state.fab = ""; state.q = ""; applyState(true); location.hash = hashOf(); $("#catalog").scrollIntoView(); } });
 $("#bars").addEventListener("keydown", e => { if (e.key === "Enter") e.target.click(); });
 
 /* --- trend chart --- */
 function drawTrend() {
   const el = $("#trend");
   if (H.length < 2) { el.innerHTML = `<p class="hint">Snapshot history is not available in this build.</p>`; return; }
-  const pts = H.map(h => ({date: h.date, v: Object.entries(h.counts).filter(([k]) => k !== "eol").reduce((a, [, v]) => a + v, 0), h}));
+  $("#trendhint").textContent = G.ret ? "Records per snapshot (all statuses, incl. retired and LinkX no longer for sale)." : "Current records per snapshot (retired products excluded).";
+  const pts = H.map(h => ({date: h.date, v: Object.values(G.ret ? h.counts : (h.counts_current || h.counts)).reduce((a, v) => a + v, 0), h}));
   const W = 560, Hh = 290, m = {l: 34, r: 12, t: 10, b: 26};
   const t0 = +new Date(pts[0].date), t1 = +new Date(pts[pts.length - 1].date);
   const vmax = Math.ceil(Math.max(...pts.map(p => p.v)) / 20) * 20, vmin = Math.max(0, Math.floor(Math.min(...pts.map(p => p.v)) / 20) * 20 - 20);
@@ -381,24 +401,25 @@ function drawTrend() {
     let best = pts[0]; for (const p of pts) if (Math.abs(x(p.date) - sx) < Math.abs(x(best.date) - sx)) best = p;
     cross.setAttribute("x1", x(best.date)); cross.setAttribute("x2", x(best.date)); cross.setAttribute("visibility", "visible");
     const h = best.h;
-    tip.innerHTML = `${esc(fmtDate(best.date))}<br><b>${best.v}</b> records` + (h.first ? "" : ` · +${h.added.length} / −${h.removed.length} / ~${h.changed.length}`);
+    tip.innerHTML = `${esc(fmtDate(best.date))}<br><b>${best.v}</b> records` + (h.first ? "" : ` · +${h.added.filter(visChg).length} / −${h.removed.filter(visChg).length} / ~${h.changed.filter(visChg).length}`);
     tip.style.left = (x(best.date) / W * r.width) + "px"; tip.style.top = (y(best.v) / Hh * r.height) + "px"; tip.hidden = false;
   };
   svg.addEventListener("pointermove", e => show(e.clientX));
   svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
 }
-drawTrend();
-
 /* --- latest changes --- */
 const reportByDate = Object.fromEntries((D.reports || []).map(r => [r.date, r]));
 const chgTags = h => {
   const t = [];
+  const hid = [...h.added, ...h.removed, ...h.changed].filter(a => !visChg(a)).length;
+  h = {...h, added: h.added.filter(visChg), removed: h.removed.filter(visChg), changed: h.changed.filter(visChg)};
   h.added.forEach(a => t.push(`<span class="tag add"><span class="s">+</span>${esc(a.model)} <span class="fam">${esc(SCOPE_SHORT[a.scope] || a.scope)}</span></span>`));
   h.removed.forEach(a => t.push(`<span class="tag rem"><span class="s">−</span>${esc(a.model)} <span class="fam">${esc(SCOPE_SHORT[a.scope] || a.scope)}</span></span>`));
   const ch = h.changed.slice(0, h.schema_changed ? 12 : 60);
   ch.forEach(a => t.push(`<span class="tag mod" title="Changed fields: ${esc(a.fields.join(", "))}"><span class="s">~</span>${esc(a.model)} <span class="fam">${esc(SCOPE_SHORT[a.scope] || a.scope)}</span></span>`));
   if (h.changed.length > ch.length) t.push(`<span class="tag mod">… and ${h.changed.length - ch.length} more</span>`);
-  return t.length ? `<div class="chg">${t.join("")}</div>` : `<div class="none">No product-level changes.</div>`;
+  const hn = hid ? `<p class="retnote">${hid} change(s) to retired products hidden — use “Show EoL / retired”.</p>` : "";
+  return (t.length ? `<div class="chg">${t.join("")}</div>` : `<div class="none">No product-level changes${hid ? " to current products" : ""}.</div>`) + hn;
 };
 function renderLatest() {
   const rep = (D.reports || [])[0];
@@ -408,8 +429,6 @@ function renderLatest() {
   if (rep) s += `<div class="tl"><div class="acts"><button class="linkbtn" data-rep="${rep.date}">Show change report of ${esc(fmtDate(rep.date))}</button> <a href="${D.blob}${rep.path}">Report on GitHub</a></div></div><div class="report" id="rep-latest" hidden></div>`;
   $("#latest").innerHTML = s;
 }
-renderLatest();
-
 /* --- history --- */
 function renderTimeline() {
   const dates = new Set([...H.map(h => h.date), ...(D.reports || []).map(r => r.date)]);
@@ -430,7 +449,6 @@ function renderTimeline() {
   });
   $("#timeline").innerHTML = items.join("") || `<li><div class="none">No historical data.</div></li>`;
 }
-renderTimeline();
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-rep]"); if (!b) return;
   const box = b.closest(".card, li").querySelector(".report");
@@ -441,7 +459,7 @@ document.addEventListener("click", e => {
 });
 
 /* --- catalog --- */
-const DEFAULT_STATUS = "current"; // retired products hidden by default
+let DEFAULT_STATUS = G.ret ? "" : "current"; // retired products hidden by default (follows the global switch)
 const state = {q: "", scope: "", status: DEFAULT_STATUS, sc: "", fab: "", sort: "scope", dir: 1};
 const FAB = {ETH: "Ethernet", IB: "InfiniBand"};
 const scopeOrder = Object.fromEntries(D.scopes.map((s, i) => [s.id, i]));
@@ -453,7 +471,7 @@ const hashOf = () => { const u = new URLSearchParams(); if (state.scope) u.set("
 function readHash() {
   const h = location.hash.replace(/^#/, ""); if (!h.startsWith("catalog")) return false;
   const u = new URLSearchParams(h.slice(7).replace(/^&/, ""));
-  state.scope = u.get("cat") || ""; const st = u.get("status"); state.status = st === "all" ? "" : (st || DEFAULT_STATUS); state.q = u.get("q") || ""; state.sc = u.get("speed") || ""; state.fab = FAB[u.get("fabric")] ? u.get("fabric") : ""; return true;
+  state.scope = u.get("cat") || ""; const st = u.get("status"); state.status = st === "all" ? "" : st === "current" ? "current" : (st || DEFAULT_STATUS); state.q = u.get("q") || ""; state.sc = u.get("speed") || ""; state.fab = FAB[u.get("fabric")] ? u.get("fabric") : ""; return true;
 }
 function renderChips() {
   const base = P.filter(p => statusOk(p) && extraOk(p));
@@ -464,11 +482,11 @@ function renderChips() {
 $("#activef").addEventListener("click", e => { const b = e.target.closest("[data-clear]"); if (!b) return; state[b.dataset.clear] = ""; applyState(true); });
 $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; state.scope = b.dataset.s; applyState(true); });
 let qTimer; $("#q").addEventListener("input", e => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value.trim(); applyState(true); }, 120); });
-$("#status").addEventListener("change", e => { state.status = e.target.value; applyState(true); });
+$("#status").addEventListener("change", e => { const s = e.target.value; state.status = s; if (s !== "current" && !G.ret) { setRet(true); state.status = s; } applyState(true); });
 // "current" = everything except retired, "retired" = retired only
 // speed class / fabric filters (set from the speed matrix)
 const extraOk = p => (!state.sc || (p.ls || []).includes(state.sc)) && (!state.fab || (p.fab || []).includes(state.fab));
-const statusOk = p => !state.status || (state.status === "retired" ? RETIRED.has(p.status) : !RETIRED.has(p.status));
+const statusOk = p => vis(p) && (!state.status || (state.status === "retired" ? RETIRED.has(p.status) : !RETIRED.has(p.status)));
 document.querySelectorAll("#cat th[data-sort]").forEach(th => th.addEventListener("click", () => {
   const k = th.dataset.sort; state.dir = state.sort === k ? -state.dir : 1; state.sort = k; renderTable();
 }));
@@ -516,7 +534,7 @@ function renderTable() {
       <td class="hide-sm">${esc(extra(p))}</td></tr>` + (o ? `<tr class="detail"><td colspan="6">${detail(p)}</td></tr>` : "");
   }).join("");
   $("#empty").hidden = list.length > 0;
-  $("#count").textContent = `${list.length} of ${P.length} records`;
+  $("#count").textContent = `${list.length} of ${P.filter(vis).length} records` + (G.ret ? "" : ` (${P.length - P.filter(vis).length} retired hidden)`);
 }
 $("#cat tbody").addEventListener("click", e => {
   if (e.target.closest("a, details")) return;
@@ -531,15 +549,16 @@ function applyState(push) {
   renderChips(); renderTable();
   if (push) history.replaceState(null, "", hashOf());
 }
-readHash(); applyState(false);
-window.addEventListener("hashchange", () => { if (readHash()) applyState(false); });
+readHash();
+if (state.status !== "current" && !G.ret) { G.ret = true; DEFAULT_STATUS = ""; }  // a shared link asking for retired products opts in
+window.addEventListener("hashchange", () => { if (readHash()) { if (state.status !== "current" && !G.ret) { const s = state.status; setRet(true); state.status = s; applyState(true); } else applyState(false); } });
 
 /* --- speed matrix --- */
-const mx = {fab: "", retired: false};
+const mx = {fab: ""};
 const MX_COLS = D.scopes.filter(s => s.id !== "ufm" && s.id !== "eol");
 const ftip = document.createElement("div"); ftip.className = "ftip"; ftip.hidden = true; document.body.appendChild(ftip);
 function mxItems() {
-  return P.filter(p => p.scope !== "ufm" && p.scope !== "eol" && (mx.retired || !RETIRED.has(p.status)) && (!mx.fab || (p.fab || []).includes(mx.fab)));
+  return P.filter(p => p.scope !== "ufm" && p.scope !== "eol" && vis(p) && (!mx.fab || (p.fab || []).includes(mx.fab)));
 }
 function renderMatrix() {
   const items = mxItems();
@@ -559,10 +578,10 @@ function renderMatrix() {
   }).join("");
   $("#mx").innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
   const none = items.filter(p => !(p.ls || []).length);
-  const ufm = P.filter(p => p.scope === "ufm" && (mx.retired || !RETIRED.has(p.status)) && (!mx.fab || (p.fab || []).includes(mx.fab))).length;
+  const ufm = P.filter(p => p.scope === "ufm" && vis(p) && (!mx.fab || (p.fab || []).includes(mx.fab))).length;
   $("#mxfoot").innerHTML = [none.length && `Without link speeds in the dataset (not shown): ${none.map(p => esc(p.model)).join(", ")}.`,
     ufm && `UFM management appliances (${ufm}) are not included.`,
-    mx.retired && `LinkX products no longer for sale have no link-level data and are not shown.`,
+    G.ret ? `LinkX products no longer for sale have no link-level data and are not shown.` : `Retired products are hidden (use “Show EoL / retired”).`,
     mx.fab && `Fabric filter uses the fabrics stated in the dataset; records that state none appear only under “All fabrics”.`].filter(Boolean).join(" ");
   mx.cell = cell;
 }
@@ -570,9 +589,8 @@ $("#mxctl").addEventListener("click", e => {
   const b = e.target.closest("[data-fab]"); if (!b) return;
   mx.fab = b.dataset.fab; document.querySelectorAll("#mxctl [data-fab]").forEach(x => x.classList.toggle("on", x === b)); renderMatrix();
 });
-$("#mxret").addEventListener("change", e => { mx.retired = e.target.checked; renderMatrix(); });
 const mxOpen = td => {
-  Object.assign(state, {scope: td.dataset.col, sc: td.dataset.sc, fab: mx.fab, q: "", status: mx.retired ? "" : DEFAULT_STATUS});
+  Object.assign(state, {scope: td.dataset.col, sc: td.dataset.sc, fab: mx.fab, q: "", status: G.ret ? "" : DEFAULT_STATUS});
   ftip.hidden = true; applyState(true); $("#catalog").scrollIntoView();
 };
 $("#mx").addEventListener("click", e => { const td = e.target.closest("td.v"); if (td) mxOpen(td); });
@@ -587,7 +605,12 @@ $("#mx").addEventListener("pointermove", e => {
   ftip.style.left = x + "px"; ftip.style.top = y + "px";
 });
 $("#mx").addEventListener("pointerleave", () => ftip.hidden = true);
-renderMatrix();
+
+/* --- render every view; re-run when the global retired switch changes --- */
+function renderAll() { renderOverview(); drawTrend(); renderLatest(); renderTimeline(); applyState(false); renderMatrix(); }
+$("#showret").checked = G.ret; $("#retsw").classList.toggle("on", G.ret);
+$("#showret").addEventListener("change", e => setRet(e.target.checked));
+if (G.ret && !new URLSearchParams(location.search).get("retired")) setRet(true); else renderAll();
 
 /* --- navigation --- */
 const secs = [...document.querySelectorAll("main section")];
@@ -599,7 +622,8 @@ if (location.hash.startsWith("#catalog")) setTimeout(() => $("#catalog").scrollI
 /* --- notes, sources, footer --- */
 $("#notes").innerHTML = (D.notes || []).map(n => `<li>${esc(n)}</li>`).join("");
 const SRC = {linkx_interconnects:"LinkX Interconnect", ethernet_switching:"Ethernet switching", infiniband_switching_and_appliances:"InfiniBand switching",
-  silicon_photonics:"Silicon Photonics", data_processing_units:"DPU / DOCA", ethernet_supernics:"SuperNIC", network_adapters:"Network adapters", ufm_appliances:"UFM"};
+  silicon_photonics:"Silicon Photonics", data_processing_units:"DPU / DOCA", ethernet_supernics:"SuperNIC", network_adapters:"Network adapters",
+  network_adapters_pcie:"Adapters (PCIe)", network_adapters_ocp:"Adapters (OCP)", network_adapters_legacy:"Adapters (legacy)", ufm_appliances:"UFM"};
 $("#srcs").innerHTML = Object.entries(D.sources || {}).map(([k, u]) => `<a class="pill" href="${esc(u)}" rel="noopener">${esc(SRC[k] || k)}</a>`).join("");
 $("#foot").innerHTML = `Independent reference based on public NVIDIA documentation — not an official NVIDIA source. Verify current vendor documentation before procurement or deployment.<br>
   Data: <a href="${D.repo}">pi4-dev/nvidia-networking</a> · snapshot ${esc(D.snapshot)} (generated ${esc(D.generated_at || "")}) · page built ${esc(new Date(D.built).toLocaleString("en-GB"))}.`;
