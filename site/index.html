@@ -208,7 +208,6 @@ footer{color:var(--faint);font-size:13px;padding:30px 0 40px;border-top:1px soli
       <p class="hint">Click a category to open it in the catalog.</p>
       <div class="cols" id="bars"></div>
     </div>
-    <div class="card panel" style="margin-top:14px" id="latest"></div>
   </section>
 
   <section id="speeds">
@@ -322,6 +321,7 @@ const H = D.history || [];
 const last = H[H.length - 1];
 $("#meta").innerHTML = [
   `<span class="pill">Snapshot <b>${esc(fmtDate(D.snapshot))}</b></span>`,
+  `<a class="pill" href="#history" title="Open the change history">Latest update <b>${esc(fmtDate([last && last.date, (D.reports || [])[0] && D.reports[0].date].filter(Boolean).sort().pop() || D.snapshot))}</b></a>`,
   `<span class="pill">Schema <b>v${esc(D.schema)}</b></span>`,
   `<a class="pill" href="${D.blob}data/nvidia-interconnects.json">JSON</a>`,
   `<a class="pill" href="${D.blob}network_equipment.md">Catalog .md</a>`,
@@ -367,14 +367,6 @@ const chgTags = h => {
   const hn = hid ? `<p class="retnote">${hid} change(s) to retired products hidden — use “Show EoL / retired”.</p>` : "";
   return (t.length ? `<div class="chg">${t.join("")}</div>` : `<div class="none">No product-level changes${hid ? " to current products" : ""}.</div>`) + hn;
 };
-function renderLatest() {
-  const rep = (D.reports || [])[0];
-  const h = last;
-  let s = `<h3>Latest update: ${esc(fmtDate(h ? h.date : D.snapshot))}</h3>`;
-  if (h && !h.first) s += chgTags(h);
-  if (rep) s += `<div class="tl"><div class="acts"><button class="linkbtn" data-rep="${rep.date}">Show change report of ${esc(fmtDate(rep.date))}</button> <a href="${D.blob}${rep.path}">Report on GitHub</a></div></div><div class="report" id="rep-latest" hidden></div>`;
-  $("#latest").innerHTML = s;
-}
 /* --- history --- */
 function renderTimeline() {
   const dates = new Set([...H.map(h => h.date), ...(D.reports || []).map(r => r.date)]);
@@ -553,7 +545,7 @@ $("#mx").addEventListener("pointermove", e => {
 $("#mx").addEventListener("pointerleave", () => ftip.hidden = true);
 
 /* --- render every view; re-run when the global retired switch changes --- */
-function renderAll() { renderOverview(); renderLatest(); renderTimeline(); applyState(false); renderMatrix(); }
+function renderAll() { renderOverview(); renderTimeline(); applyState(false); renderMatrix(); }
 $("#showret").checked = G.ret; $("#retsw").classList.toggle("on", G.ret);
 $("#showret").addEventListener("change", e => setRet(e.target.checked));
 if (G.ret && !new URLSearchParams(location.search).get("retired")) setRet(true); else renderAll();

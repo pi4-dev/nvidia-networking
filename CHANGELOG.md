@@ -11,6 +11,11 @@ on `main`.
 
 ### Changed
 
+- Report page: the "Latest update" panel (change tags and report button) is removed from
+  the overview. The header now has a "Latest update" pill next to "Snapshot". It shows the date
+  of the newest snapshot or change report and links to the change history, which still has
+  every change and report. Validation: a Chromium check showed the pill, 22 change-history
+  entries and no console errors.
 - Report page overview: the "Inventory size over time" chart is removed. "Records by
   category" now spans the full width as a column chart, with the categories side by side
   left to right and the count above each column. Clicking a column still opens that category
