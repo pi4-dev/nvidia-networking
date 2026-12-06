@@ -11,6 +11,14 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is regenerated for snapshot 2026-12-06 and matches
+  `network_equipment.md`: all 416 products with a Status column, one tab per category (retired
+  rows shaded grey) and a link per product. The tabs are Info, All products and Search, then
+  the categories. All products has Model, Category (the detail tab name), Status, Legacy OPN,
+  NVIDIA OPN, Description, Link and a Details column with every field of the product.
+  Search lists every product matching the text in `Search!B2` in any field, with full
+  details. It uses plain `SEARCH`/`SMALL`/`INDEX` formulas. Validation: after a recalculation
+  in LibreOffice, searching "qm97" returned QM9700, QM9701 and QM9790. Not tested in Excel.
 - `network_equipment.md` is regenerated for snapshot 2026-12-06 (schema v11) and now lists
   all 416 products, including EoL, end-of-support, legacy and no-longer-for-sale ones. Each
   category (LinkX transceivers, AOC, copper, accessories, Ethernet, InfiniBand, photonics,
