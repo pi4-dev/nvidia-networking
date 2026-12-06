@@ -74,32 +74,20 @@ h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
 .tile .l{color:var(--muted);font-size:13px;margin-top:4px}
 .tile .h{color:var(--faint);font-size:12px;margin-top:2px}
 
-.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:14px}
-@media (max-width:860px){.grid2{grid-template-columns:1fr}}
 .panel{padding:16px}
 .panel h3{margin:0 0 2px;font-size:15px}
 .panel .hint{color:var(--faint);font-size:12px;margin:0 0 10px}
 
 /* category bars */
-.bars{display:flex;flex-direction:column;gap:6px}
-.bar{display:grid;grid-template-columns:220px 1fr 34px;gap:10px;align-items:center;font-size:13px;cursor:pointer;border-radius:6px;padding:2px 4px}
-.bar:hover{background:var(--card2)}
-.bar .n{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar .t{height:12px;background:transparent;position:relative}
-.bar .f{position:absolute;left:0;top:0;bottom:0;background:var(--brand);border-radius:0 4px 4px 0;min-width:2px}
-.bar .c{text-align:right;font-variant-numeric:tabular-nums;color:var(--text)}
-@media (max-width:520px){.bar{grid-template-columns:120px 1fr 30px}}
-
-/* line chart */
-.chart{position:relative}
-.chart svg{display:block;width:100%;height:auto;overflow:visible}
-.chart .grid line{stroke:var(--line);stroke-width:1}
-.chart .axis text{fill:var(--faint);font-size:11px}
-.chart .ln{fill:none;stroke:var(--brand);stroke-width:2}
-.chart .dot{fill:var(--brand);stroke:var(--card);stroke-width:2}
-.chart .cross{stroke:var(--faint);stroke-dasharray:3 3}
-.tip{position:absolute;pointer-events:none;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:var(--shadow);white-space:nowrap;transform:translate(-50%,-110%)}
-.tip b{font-variant-numeric:tabular-nums}
+/* column chart: categories side by side across the full width */
+.cols{display:flex;gap:6px;align-items:stretch;overflow-x:auto;padding-top:4px}
+.col{flex:1 1 0;min-width:64px;display:flex;flex-direction:column;align-items:stretch;gap:6px;cursor:pointer;border-radius:6px;padding:4px 2px}
+.col:hover,.col:focus-visible{background:var(--card2);outline:none}
+.col .c{text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
+.col .t{height:170px;display:flex;align-items:flex-end;justify-content:center}
+.col .f{width:min(56px,70%);background:var(--brand);border-radius:4px 4px 0 0;min-height:2px}
+.col .n{text-align:center;font-size:12px;line-height:1.25;color:var(--muted);border-top:1px solid var(--line);padding-top:6px;hyphens:auto}
+@media (max-width:520px){.col{min-width:84px}.col .t{height:120px}}
 
 /* changes */
 .chg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
@@ -215,17 +203,10 @@ footer{color:var(--faint);font-size:13px;padding:30px 0 40px;border-top:1px soli
     <h2>Overview</h2>
     <p class="lead" id="lead"></p>
     <div class="tiles" id="tiles"></div>
-    <div class="grid2">
-      <div class="card panel">
-        <h3>Inventory size over time</h3>
-        <p class="hint" id="trendhint">Records per snapshot.</p>
-        <div class="chart" id="trend"></div>
-      </div>
-      <div class="card panel">
-        <h3>Records by category</h3>
-        <p class="hint">Click a category to open it in the catalog.</p>
-        <div class="bars" id="bars"></div>
-      </div>
+    <div class="card panel" style="margin-top:14px">
+      <h3>Records by category</h3>
+      <p class="hint">Click a category to open it in the catalog.</p>
+      <div class="cols" id="bars"></div>
     </div>
     <div class="card panel" style="margin-top:14px" id="latest"></div>
   </section>
@@ -366,47 +347,12 @@ function renderOverview() {
   const byScope = {}; V.forEach(p => byScope[p.scope] = (byScope[p.scope] || 0) + 1);
   const maxS = Math.max(1, ...Object.values(byScope));
   $("#bars").innerHTML = D.scopes.filter(s => byScope[s.id]).map(s =>
-    `<div class="bar" data-scope="${s.id}" title="${esc(s.label)}: ${byScope[s.id]}" role="button" tabindex="0">
-       <span class="n">${esc(s.label)}</span><span class="t"><span class="f" style="width:${(byScope[s.id]/maxS*100).toFixed(1)}%"></span></span><span class="c">${byScope[s.id]}</span></div>`).join("");
+    `<div class="col" data-scope="${s.id}" title="${esc(s.label)}: ${byScope[s.id]}" role="button" tabindex="0">
+       <span class="c">${byScope[s.id]}</span><span class="t"><span class="f" style="height:${(byScope[s.id]/maxS*100).toFixed(1)}%"></span></span><span class="n">${esc(s.label)}</span></div>`).join("");
 }
-$("#bars").addEventListener("click", e => { const b = e.target.closest(".bar"); if (b) { state.scope = b.dataset.scope; state.status = G.ret ? "" : DEFAULT_STATUS; state.sc = state.fab = ""; state.q = ""; applyState(true); location.hash = hashOf(); $("#catalog").scrollIntoView(); } });
+$("#bars").addEventListener("click", e => { const b = e.target.closest(".col"); if (b) { state.scope = b.dataset.scope; state.status = G.ret ? "" : DEFAULT_STATUS; state.sc = state.fab = ""; state.q = ""; applyState(true); location.hash = hashOf(); $("#catalog").scrollIntoView(); } });
 $("#bars").addEventListener("keydown", e => { if (e.key === "Enter") e.target.click(); });
 
-/* --- trend chart --- */
-function drawTrend() {
-  const el = $("#trend");
-  if (H.length < 2) { el.innerHTML = `<p class="hint">Snapshot history is not available in this build.</p>`; return; }
-  $("#trendhint").textContent = G.ret ? "Records per snapshot (all statuses, incl. retired and LinkX no longer for sale)." : "Current records per snapshot (retired products excluded).";
-  const pts = H.map(h => ({date: h.date, v: Object.values(G.ret ? h.counts : (h.counts_current || h.counts)).reduce((a, v) => a + v, 0), h}));
-  const W = 560, Hh = 290, m = {l: 34, r: 12, t: 10, b: 26};
-  const t0 = +new Date(pts[0].date), t1 = +new Date(pts[pts.length - 1].date);
-  const vmax = Math.ceil(Math.max(...pts.map(p => p.v)) / 20) * 20, vmin = Math.max(0, Math.floor(Math.min(...pts.map(p => p.v)) / 20) * 20 - 20);
-  const x = d => m.l + (+new Date(d) - t0) / (t1 - t0 || 1) * (W - m.l - m.r);
-  const y = v => m.t + (1 - (v - vmin) / (vmax - vmin || 1)) * (Hh - m.t - m.b);
-  const ticks = []; for (let v = vmin; v <= vmax; v += Math.max(20, Math.round((vmax - vmin) / 4 / 20) * 20)) ticks.push(v);
-  const months = []; { const d = new Date(t0); d.setDate(1); d.setMonth(d.getMonth() + 1); while (+d <= t1) { months.push(new Date(d)); d.setMonth(d.getMonth() + 1); } }
-  const path = pts.map((p, i) => (i ? "L" : "M") + x(p.date).toFixed(1) + " " + y(p.v).toFixed(1)).join("");
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Number of inventory records per snapshot">
-    <g class="grid">${ticks.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/>`).join("")}</g>
-    <g class="axis">${ticks.map(v => `<text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join("")}
-      ${months.map(d => `<text x="${x(d.toISOString().slice(0,10))}" y="${Hh - 6}" text-anchor="middle">${d.toLocaleDateString("en-GB",{month:"short"})}</text>`).join("")}</g>
-    <path class="ln" d="${path}"/>
-    <line class="cross" id="cross" y1="${m.t}" y2="${Hh - m.b}" visibility="hidden"/>
-    ${pts.map(p => `<circle class="dot" r="4" cx="${x(p.date)}" cy="${y(p.v)}"/>`).join("")}
-    <rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${Hh}" fill="transparent" id="hit"/>
-  </svg><div class="tip" id="tip" hidden></div>`;
-  const svg = el.querySelector("svg"), tip = $("#tip"), cross = $("#cross");
-  const show = clientX => {
-    const r = svg.getBoundingClientRect(), sx = (clientX - r.left) / r.width * W;
-    let best = pts[0]; for (const p of pts) if (Math.abs(x(p.date) - sx) < Math.abs(x(best.date) - sx)) best = p;
-    cross.setAttribute("x1", x(best.date)); cross.setAttribute("x2", x(best.date)); cross.setAttribute("visibility", "visible");
-    const h = best.h;
-    tip.innerHTML = `${esc(fmtDate(best.date))}<br><b>${best.v}</b> records` + (h.first ? "" : ` · +${h.added.filter(visChg).length} / −${h.removed.filter(visChg).length} / ~${h.changed.filter(visChg).length}`);
-    tip.style.left = (x(best.date) / W * r.width) + "px"; tip.style.top = (y(best.v) / Hh * r.height) + "px"; tip.hidden = false;
-  };
-  svg.addEventListener("pointermove", e => show(e.clientX));
-  svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
-}
 /* --- latest changes --- */
 const reportByDate = Object.fromEntries((D.reports || []).map(r => [r.date, r]));
 const chgTags = h => {
@@ -607,7 +553,7 @@ $("#mx").addEventListener("pointermove", e => {
 $("#mx").addEventListener("pointerleave", () => ftip.hidden = true);
 
 /* --- render every view; re-run when the global retired switch changes --- */
-function renderAll() { renderOverview(); drawTrend(); renderLatest(); renderTimeline(); applyState(false); renderMatrix(); }
+function renderAll() { renderOverview(); renderLatest(); renderTimeline(); applyState(false); renderMatrix(); }
 $("#showret").checked = G.ret; $("#retsw").classList.toggle("on", G.ret);
 $("#showret").addEventListener("change", e => setRet(e.target.checked));
 if (G.ret && !new URLSearchParams(location.search).get("retired")) setRet(true); else renderAll();

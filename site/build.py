@@ -257,16 +257,15 @@ def history_keys(d):
     return out
 
 
-def count_by_scope(d, current_only=False):
-    """Records per page category; current_only leaves out retired records."""
-    ok = (lambda r: (r.get("status") or "") not in RETIRED) if current_only else (lambda r: True)
+def count_by_scope(d):
+    """Records per page category."""
     c = {}
     for sid, _l, key in SCOPES:
-        c[sid] = sum(1 for r in rows(d.get(key)) if ok(r))
+        c[sid] = len(rows(d.get(key)))
     lx = d.get("linkx") or {}
     for sid, _l in LINKX_SCOPES:
-        c[sid] = sum(1 for r in linkx_rows(lx, sid) if ok(r))
-    c["eol"] = 0 if current_only else len(lx.get("no_longer_for_sale") or [])
+        c[sid] = len(lx.get(sid) or [])
+    c["eol"] = len(lx.get("no_longer_for_sale") or [])
     return c
 
 
@@ -303,7 +302,7 @@ def history():
         sha, d = snaps[date]
         keys = history_keys(d)
         entry = {"date": date, "sha": sha[:7], "schema": d.get("schema_version"),
-                 "counts": count_by_scope(d), "counts_current": count_by_scope(d, True),
+                 "counts": count_by_scope(d),
                  "added": [], "removed": [], "changed": []}
         if prev is not None:
             for k, (r, m, sid) in keys.items():

@@ -11,6 +11,14 @@ on `main`.
 
 ### Changed
 
+- Report page overview: the "Inventory size over time" chart is removed. "Records by
+  category" now spans the full width as a column chart, with the categories side by side
+  left to right and the count above each column. Clicking a column still opens that category
+  in the catalog. It follows the "Show EoL / retired" switch. On narrow screens the chart
+  scrolls sideways inside its card. `site/build.py` no longer writes per-snapshot
+  `counts_current`, which only the removed chart used. Validation: Chromium check at
+  1300 px and 390 px showed no page-level horizontal scroll, 11 columns with retired
+  products shown, a working click-through to the catalog and no console errors.
 - `network_equipment.xlsx` is regenerated for snapshot 2026-12-06 and matches
   `network_equipment.md`: all 416 products with a Status column, one tab per category (retired
   rows shaded grey) and a link per product. The tabs are Info, All products and Search, then
