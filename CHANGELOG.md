@@ -11,6 +11,14 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is regenerated for snapshot 2026-12-06 (schema v11) and now lists
+  all 416 products, including EoL, end-of-support, legacy and no-longer-for-sale ones. Each
+  category (LinkX transceivers, AOC, copper, accessories, Ethernet, InfiniBand, photonics,
+  DPU, SuperNIC, adapters, UFM) shows current products first, then a "Retired (EoL / legacy
+  / no longer for sale)" subsection. Tables have a Status column and a link to each
+  product's NVIDIA manual. LinkX families no longer for sale appear as family-level rows. The
+  README now describes the status values and that retired products are included. Validation:
+  the table rows were counted against the JSON (416).
 - Inventory snapshot 2026-12-06, schema v11 (report
   `2026/12/nvidia_interconnects_2026-12-06.md`). This run covers every hardware manual
   linked from the NVIDIA index tabs, including EoL, legacy, OCP and products no longer for

@@ -26,7 +26,7 @@ See [CHANGELOG.md](CHANGELOG.md) for version history and ongoing changes, and
 
 ### `network_equipment.md`
 
-Generated catalog of active NVIDIA networking products, including:
+Generated catalog of all NVIDIA networking products in the inventory, including EoL, legacy and no-longer-for-sale ones (each category lists current products first, then a "Retired" subsection). It covers:
 
 - Spectrum Ethernet switches
 - Quantum / Quantum-X InfiniBand switches and appliances
@@ -74,6 +74,8 @@ reach
 part_numbers
 ```
 
+Since schema v11, network adapters are one record per ordering SKU (legacy OPN / NVIDIA SKU) with `form_factor`, `host_interface` and `protocols`. Switch, DPU, SuperNIC, photonics and UFM records carry `sku_lifecycle` (NVIDIA OPN → lifecycle).
+
 Products are primarily identified by:
 
 ```text
@@ -84,9 +86,9 @@ Formatting and ordering changes are not intended to be treated as product change
 
 ## Product status
 
-The generated catalog focuses on products considered active/current at the time of the snapshot.
+Every record has a `status`. Current statuses: `MP`, `active`, `pre_release`, `engineering_sample`, `prototype`, `planned`, `documented` (no lifecycle published). Retired statuses: `end_of_life`, `end_of_support`, `legacy`, `no_longer_for_sale`.
 
-Products marked as no longer for sale remain available in the JSON dataset where useful for change tracking, but are intentionally excluded from the main equipment catalog.
+`network_equipment.md` and `network_equipment.xlsx` list all products with a Status column. The hardware report page hides retired products in every view until "Show EoL / retired" is switched on (`?retired=1`).
 
 ## Source of truth
 
