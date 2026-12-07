@@ -11,6 +11,24 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-07, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-07.md`). The completeness check now also reads kit,
+  accessory and replacement-part pages and short legacy OPNs. It found published part
+  numbers that were missing, so 14 records are backfilled. LinkX: CPO-interoperable
+  transceivers `980-9IAH3-00XM00` (1600G, finned OSFP) and `980-9IAT3-00XM00` (800G, flat-top
+  OSFP), each with a summary and a detail record, and SMF fiber `980-9I58G-00N030`
+  (accessory). These come from the Q3xxx XDR manual (page updated 2026-11-24), which has no
+  LinkX model numbers, so the OPN is used as the model. Also added: CS8500 blades `MQM8510-H`
+  and `MQM8520-H` and module `MMB8500` (end_of_life), BlueField-3 auxiliary kits
+  `930-9DAX5-0015-000`, `930-9DAX4-0035-000` and harness `930-9DHAR-0001-000`, and ConnectX-7
+  auxiliary kits `MTMK9100-T15/T25/T35`. CS8500 now has OPNs `MCS8500-A/-C`, `MCS8500` and
+  `MCS8500-WL`, plus 14 replacement parts. Legacy OPNs are filled in for MMS4A20, MMS4B10-XM
+  (per OSFP variant) and MFA1A00-xxxx. MCA7J65/MCA7J75 now have their OPNs. Fix: MCA7J60-Nxxx
+  no longer carries the MMA4Z00-NS-T OPN, which was copied from the manual the NVIDIA index
+  wrongly links. No lifecycle status changed and nothing was removed. Validation: a JSON diff
+  shows only these records, and `site/build.py` ran (420 catalog records). Limitations: 69
+  switch field-replaceable part numbers are not recorded (an open question in the report),
+  and LinkX detail attributes were not re-compared.
 - Report page: the "Latest update" panel (change tags and report button) is removed from
   the overview. The header now has a "Latest update" pill next to "Snapshot". It shows the date
   of the newest snapshot or change report and links to the change history, which still has
