@@ -11,6 +11,12 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is regenerated for snapshot 2026-12-07 and matches
+  `network_equipment.md`: 428 products (151 retired), with the same tabs (Info, All products,
+  Search, then one tab per category), columns and formulas. Validation: the generator
+  reproduced every cell value, fill, link and column width of the 2026-12-06 workbook from
+  the 2026-12-06 JSON. After a recalculation in LibreOffice, searching "mtmk9100" returned
+  MTMK9100-T15, -T25 and -T35. Not tested in Excel.
 - `network_equipment.md` is regenerated for snapshot 2026-12-07. It now lists 428 products,
   including the 2026-12-07 backfill and the corrected LinkX and CS8500 OPNs. The layout and
   columns are unchanged. Validation: the generator reproduced the 2026-12-06 file byte for
