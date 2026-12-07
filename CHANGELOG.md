@@ -11,6 +11,10 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is regenerated for snapshot 2026-12-07. It now lists 428 products,
+  including the 2026-12-07 backfill and the corrected LinkX and CS8500 OPNs. The layout and
+  columns are unchanged. Validation: the generator reproduced the 2026-12-06 file byte for
+  byte from the 2026-12-06 JSON, and the table rows were counted (428).
 - Inventory snapshot 2026-12-07, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-07.md`). The completeness check now also reads kit,
   accessory and replacement-part pages and short legacy OPNs. It found published part
