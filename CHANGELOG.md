@@ -11,6 +11,10 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-08. It now lists 431 products: the
+  BlueField-4 DPU row shows status `MP`, and the DPU section has the `MBF20-DKIT`,
+  `MBF25-DKIT` and `MBF35-DKIT` rows (45 current, 16 retired). The layout and columns are
+  unchanged. Validation: the table rows were counted (431).
 - Inventory snapshot 2026-12-08, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-08.md`). BlueField-4 DPU B4240 (`900-9D4B4-00CW-AA0`)
   and B4240L (`900-9D4B4-00CW-SA0`) change from prototype to `MP` (Mass Production), as the

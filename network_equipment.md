@@ -1,6 +1,6 @@
 # NVIDIA Network Equipment
 
-_Snapshot **2026-12-07**, schema **v11**, Europe/Warsaw. Generated from `data/nvidia-interconnects.json`; all products including retired ones. In each category current products come first, then a "Retired (EoL / legacy / no longer for sale)" subsection._
+_Snapshot **2026-12-08**, schema **v11**, Europe/Warsaw. Generated from `data/nvidia-interconnects.json`; all products including retired ones. In each category current products come first, then a "Retired (EoL / legacy / no longer for sale)" subsection._
 
 `IB` = InfiniBand, `ETH` = Ethernet, `NVL` = NVLink. OSFP finned/flat-top variants are separate rows. Statuses: `MP` mass production, `pre_release` (P-Rel), `engineering_sample`, `prototype`, `documented` (no lifecycle published), `active`/`planned` (LinkX), retired: `end_of_life`, `end_of_support`, `legacy`, `no_longer_for_sale`. `—` = not stated by the source.
 
@@ -14,7 +14,7 @@ _Snapshot **2026-12-07**, schema **v11**, Europe/Warsaw. Generated from `data/nv
 - [Ethernet switches](#ethernet-switches) — 12 current, 9 retired
 - [InfiniBand switches - gateways](#infiniband-switches---gateways) — 20 current, 15 retired
 - [Silicon Photonics](#silicon-photonics) — 2 current, 0 retired
-- [DPU](#dpu) — 42 current, 16 retired
+- [DPU](#dpu) — 45 current, 16 retired
 - [SuperNIC](#supernic) — 6 current, 0 retired
 - [Network adapters](#network-adapters) — 126 current, 80 retired
 - [UFM appliances](#ufm-appliances) — 9 current, 0 retired
@@ -256,7 +256,7 @@ _None._
 
 | Model | Category | Family | Status | Legacy OPN | NVIDIA OPN | Speed | Ports / cages | Form factor | Host interface | Protocols | Description | Link |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| BlueField-4 DPU | DPU | BlueField-4 | prototype | — | 900-9D4B4-00CW-AA0, 900-9D4B4-00CW-SA0 | 800Gb/s | 2x QSFP112 (400Gb/s) | PCIe dual-slot FH3/4L (B4240) / single-slot FHFL (B4240L) | PCIe Gen6 x16 | VPI (IB/ETH) | BlueField-4 DPU, up to 800Gb/s: networking, storage, cybersecurity, secure multi-tenancy; B4240 (dual-slot FH3/4L, air-cooled) and B4240L (single-slot FHFL, liquid-cooled): 2x QSFP112, 400GbE (default) / NDR InfiniBand, PCIe Gen6 x16, 64 Arm cores, 128GB LPDDR5x, integrated BMC; lifecycle Prototype | [NVIDIA](https://networking-docs.nvidia.com/bf4dpu) |
+| BlueField-4 DPU | DPU | BlueField-4 | MP | — | 900-9D4B4-00CW-AA0, 900-9D4B4-00CW-SA0 | 800Gb/s | 2x QSFP112 (400Gb/s) | PCIe dual-slot FH3/4L (B4240) / single-slot FHFL (B4240L) | PCIe Gen6 x16 | VPI (IB/ETH) | BlueField-4 DPU, up to 800Gb/s: networking, storage, cybersecurity, secure multi-tenancy; B4240 (dual-slot FH3/4L, air-cooled) and B4240L (single-slot FHFL, liquid-cooled): 2x QSFP112, 400GbE (default) / NDR InfiniBand, PCIe Gen6 x16, 64 Arm cores, 128GB LPDDR5x, integrated BMC; lifecycle Mass Production | [NVIDIA](https://networking-docs.nvidia.com/bf4dpu) |
 | BlueField-4 STX Storage Processor | DPU | BlueField-4 | documented | — | — | — | — | — | — | — | BlueField-4 STX Storage Processor: AI-native storage, Vera CPU, in-silicon security | [NVIDIA](https://www.nvidia.com/en-us/networking/products/data-processing-unit/) |
 | BlueField-3 DPU Controller (B3220SH E-Series) | DPU | BlueField-3 | MP | — | 900-9D3C6-00CV-DA0, 900-9D3C6-00CV-GA0, 900-9D3C6-00SV-DA0 | 200Gb/s | 2x QSFP112 (200Gb/s) | PCIe FHHL | PCIe Gen5 x16 | VPI (IB/ETH) | BlueField-3 B3220SH E-Series FHHL storage controller, 200GbE (default) / NDR200 IB, PCIe Gen5.0 x16, 16 Arm cores, 48GB DDR, integrated BMC | [NVIDIA](https://networking-docs.nvidia.com/bf3controllerhw) |
 | BlueField-3 DPU B3240 | DPU | BlueField-3 | MP | — | 900-9D3B6-00CN-PA0, 900-9D3L6-00CN-AA0, 900-9D3B6-00CN-AB0, 900-9D3B6-00SN-AB0 | 400G / NDR | 2x QSFP112 (400G / NDR) | PCIe FHHL | PCIe Gen5.0 x16 | VPI (IB/ETH) | BlueField-3 DPU B3240 (Single-Slot FHHL): Series / Cores: P-Series / 16 Arm-Cores ; Data Transmission Rate: InfiniBand: NDR 400Gb/s (Default) Ethernet: 400GbE ; No. of Ports: 2-Ports QSFP112 ; PCIe Support: PCIe Gen 5.0 x16 ; x16 PCIe Extension Option: ✔ ; External Power Connector: ✔ ; Crypto: ✔ ; On-Board DDR5 Memory: 32GB ; Integrated BMC: ✔ ; PSID: MT_0000001188 | [NVIDIA](https://networking-docs.nvidia.com/bf3dpu) |
@@ -298,6 +298,9 @@ _None._
 | 930-9DAX5-0015-000 | DPU accessory | BlueField-3 | documented | — | 930-9DAX5-0015-000 | — | — | — | — | — | NVIDIA BlueField-3 Auxiliary Kit for additional self-hosted PCIe Gen 5.0/4.0 x16 connection, two 150mm Cabline SA-II Plus Harnesses (B3220/B3240/B3210/B3210E). Also listed in https://networking-docs.nvidia.com/bf3controllerhw. | [NVIDIA](https://networking-docs.nvidia.com/bf3dpu) |
 | 930-9DAX4-0035-000 | DPU accessory | BlueField-3 | documented | — | 930-9DAX4-0035-000 | — | — | — | — | — | NVIDIA BlueField-3 Auxiliary Kit for additional self-hosted PCIe Gen 4.0 x16 connection, two 350mm Cabline SA-II Plus Harnesses (B3220/B3240/B3210/B3210E). Also listed in https://networking-docs.nvidia.com/bf3controllerhw. | [NVIDIA](https://networking-docs.nvidia.com/bf3dpu) |
 | 930-9DHAR-0001-000 | DPU accessory | BlueField-3 | documented | — | 930-9DHAR-0001-000 | — | — | — | — | — | NVIDIA BlueField-3 150mm Gen 5.0 FRU harness, Cabline SA-II Plus 60-pin micro coax 38AWG. Also listed in https://networking-docs.nvidia.com/bf3controllerhw. | [NVIDIA](https://networking-docs.nvidia.com/bf3dpu) |
+| MBF20-DKIT | DPU accessory | BlueField-2 | documented | MBF20-DKIT | MBF20-DKIT | — | — | — | — | — | BlueField-2 DPU accessories (debug) kit, ordered separately: 1x USB 2.0 Type-A to Mini USB Type-B cable and a 30-pin shrouded-connector (flat socket) cable. For MBF2H516A-CE*/MBF2M516A-CE* (bluefield2hw), MBF2H516A-EE*/MBF2M516A-EE* (bluefield2vpihw), earlier BF2500 controller versions (bf2endpucontroller) and earlier HW versions of MBF2H332A-AE*. Also listed in https://networking-docs.nvidia.com/bluefield2vpihw and https://networking-docs.nvidia.com/bf2endpucontroller. | [NVIDIA](https://networking-docs.nvidia.com/bluefield2hw) |
+| MBF25-DKIT | DPU accessory | BlueField-2 | documented | MBF25-DKIT | MBF25-DKIT | — | — | — | — | — | BlueField-2 DPU accessories (debug) kit, ordered separately: 4-pin USB to female USB Type-A cable and a 30-pin shrouded-connector cable. For MBF2M355A-VE*, MBF2H332A-AE* (bluefield2hw), other BlueField-2 VPI DPUs (bluefield2vpihw) and newer BF2500 controller versions. Also listed in https://networking-docs.nvidia.com/bluefield2vpihw. | [NVIDIA](https://networking-docs.nvidia.com/bluefield2hw) |
+| MBF35-DKIT | DPU accessory | BlueField-3 | documented | MBF35-DKIT | MBF35-DKIT | — | — | — | — | — | BlueField DPU accessories kit for debugging, ordered separately: 4-pin USB to female USB Type-A cable and a 20-pin shrouded connector to USB Type-A cable. For BlueField-3 DPUs/SuperNICs (bf3dpu), BlueField-3 DPU controllers (bf3controllerhw) and BlueField-2 FHHL OPNs with on-board BMC (MBF2H512C/532C/516C/536C, MBF2M516C-CE*). Also listed in https://networking-docs.nvidia.com/bf3controllerhw and https://networking-docs.nvidia.com/bluefield2hw. | [NVIDIA](https://networking-docs.nvidia.com/bf3dpu) |
 
 ### DPU: Retired (EoL / legacy / no longer for sale)
 
