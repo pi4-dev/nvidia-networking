@@ -11,6 +11,18 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-08, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-08.md`). BlueField-4 DPU B4240 (`900-9D4B4-00CW-AA0`)
+  and B4240L (`900-9D4B4-00CW-SA0`) change from prototype to `MP` (Mass Production), as the
+  bf4dpu ordering table now shows. Three BlueField accessories kits are backfilled as
+  "DPU accessory" records: `MBF20-DKIT` and `MBF25-DKIT` (BlueField-2) and `MBF35-DKIT`
+  (BlueField-3 and BlueField-2 with on-board BMC). They were already in the manuals'
+  "Accessories Kit" tables. Nothing was removed. Validation: a JSON diff shows only these
+  changes, plus the snapshot date, summary counts and a note. The lifecycle columns of 353
+  published OPNs were compared with the inventory, and `site/build.py` ran (423 catalog
+  records). Limitations: switch field-replaceable parts and part numbers mentioned only
+  outside ordering tables are still not recorded (see the report's coverage gaps). LinkX
+  detail attributes were not re-compared.
 - `network_equipment.xlsx` is regenerated for snapshot 2026-12-07 and matches
   `network_equipment.md`: 428 products (151 retired), with the same tabs (Info, All products,
   Search, then one tab per category), columns and formulas. Validation: the generator
