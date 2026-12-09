@@ -11,6 +11,20 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-09, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-09.md`). The Q3450-LD CPO switch
+  (`920-9B36M-00MX-8ES`) changes from `pre_release` (P-Rel) to `engineering_sample` in both
+  its InfiniBand and Silicon Photonics records, as the xdrswitcheshw ordering table now shows
+  (page updated 2026-12-08). The Q3300-LD description now uses the reworded ordering-table text
+  ("Managed Switch … 48VDC Busbar Power … MGX1.2 Compatible"). Correction: the UFM XDR-DC
+  appliance MUA970D now lists 2x ConnectX-8 OSFP (FNM), one dual-port ConnectX-8 QSFP card and
+  2x 10GBASE-T, taken from its hardware-overview page. Before, it had a single OSFP entry with
+  no count. Nothing was added or removed. This run also read the versioned page
+  trees (`xdrswitcheshw/1.6`, `sn2000hw/latest`). Validation: a JSON diff shows
+  only these changes plus the snapshot date and a note. The lifecycle columns of 145 published
+  OPNs were compared with the inventory, and `site/build.py` ran (423 catalog records).
+  Limitations: switch and appliance field-replaceable parts are still not recorded, and LinkX
+  detail attributes were not re-compared.
 - `network_equipment.xlsx` is regenerated for snapshot 2026-12-08 and matches
   `network_equipment.md`: 431 products (151 retired). The tabs (Info, All products, Search,
   then one tab per category), columns and formulas are unchanged. Validation: the generator
