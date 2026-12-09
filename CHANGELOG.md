@@ -11,6 +11,12 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2026-12-09 and matches
+  `network_equipment.md`: 431 products (151 retired). The Q3450-LD, Q3300-LD and MUA970D cells
+  changed on the category tabs, All products (including its search-text column), and the Info
+  snapshot date. The tabs, columns and formulas are unchanged. Validation: after a
+  recalculation in LibreOffice, searching "Q3450" returned the Q3450-LD rows with status
+  `engineering_sample`. Not tested in Excel.
 - `network_equipment.md` is updated for snapshot 2026-12-09. It still lists 431 products
   (151 retired). The Q3450-LD rows (InfiniBand and Silicon Photonics) show
   `engineering_sample`, the Q3300-LD row has the new ordering description, and the MUA970D row
