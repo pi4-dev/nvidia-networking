@@ -9,6 +9,15 @@ on `main`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Hardware report catalog: an expanded row no longer collapses when text in it is selected.
+  A click on a row only opens its details; Esc closes the row that has focus, otherwise the
+  most recently opened one (Esc in the search box still clears it). Enter on a focused row
+  still opens it, and the details show a "Press Esc to close" hint. Validation: in headless
+  Chromium, selecting text in an open row and its details kept it open, two Esc presses closed
+  two open rows, and there were no page errors. `site/build.py` ran (423 catalog records).
+
 ### Changed
 
 - `network_equipment.xlsx` is updated for snapshot 2026-12-09 and matches

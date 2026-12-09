@@ -143,6 +143,8 @@ table.cat tr.row.open td{background:var(--card2)}
 .st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--off)}
 .st.ok::before{background:var(--ok)} .st.warn::before{background:var(--warn)} .st.bad::before{background:var(--bad)}
 .detail td{background:var(--card2);padding:12px 16px 16px}
+.detail:focus{outline:none}
+.esc-hint{margin-top:8px}
 .dl{display:grid;grid-template-columns:180px 1fr;gap:4px 14px;font-size:13px}
 .dl dt{color:var(--muted)}
 .dl dd{margin:0;word-break:break-word}
@@ -226,7 +228,7 @@ footer{color:var(--faint);font-size:13px;padding:30px 0 40px;border-top:1px soli
 
   <section id="catalog">
     <h2>Catalog</h2>
-    <p class="lead">Search by model, family, OPN, interfaces and description. Click a row for details. Retired products (EoL, end of support, legacy, no longer for sale) are hidden on the whole page unless “Show EoL / retired” is on; choosing “All statuses” or “Retired only” turns it on. Filters can be shared as a link.</p>
+    <p class="lead">Search by model, family, OPN, interfaces and description. Click a row for details; press Esc to close them (clicking the row again keeps them open, so text can be selected and copied). Retired products (EoL, end of support, legacy, no longer for sale) are hidden on the whole page unless “Show EoL / retired” is on; choosing “All statuses” or “Retired only” turns it on. Filters can be shared as a link.</p>
     <div class="filters">
       <input type="search" id="q" placeholder="Search: e.g. SN5600, 900-9D3, OSFP, XDR, BlueField…" aria-label="Search the catalog">
       <select id="status" aria-label="Status">
@@ -469,17 +471,27 @@ function renderTable() {
       <td>${stHtml(p.status)}</td>
       <td>${esc(p.speed)}</td>
       <td class="hide-sm">${esc(p.ifaces)}</td>
-      <td class="hide-sm">${esc(extra(p))}</td></tr>` + (o ? `<tr class="detail"><td colspan="6">${detail(p)}</td></tr>` : "");
+      <td class="hide-sm">${esc(extra(p))}</td></tr>` + (o ? `<tr class="detail" data-k="${esc(p.k)}" tabindex="-1"><td colspan="6">${detail(p)}<div class="fam esc-hint">Press Esc to close</div></td></tr>` : "");
   }).join("");
   $("#empty").hidden = list.length > 0;
   $("#count").textContent = `${list.length} of ${P.filter(vis).length} records` + (G.ret ? "" : ` (${P.length - P.filter(vis).length} retired hidden)`);
 }
+// a click only opens a row: closing is done with Esc, so selecting text in an open row does not collapse it
 $("#cat tbody").addEventListener("click", e => {
   if (e.target.closest("a, details")) return;
   const tr = e.target.closest("tr.row"); if (!tr) return;
-  const k = tr.dataset.k; open.has(k) ? open.delete(k) : open.add(k); renderTable();
+  const k = tr.dataset.k; if (open.has(k)) return;
+  open.add(k); renderTable(); focusRow(k);
 });
 $("#cat tbody").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("tr.row")) e.target.click(); });
+const focusRow = k => [...document.querySelectorAll("#cat tr.row")].find(r => r.dataset.k === k)?.focus({preventScroll: true});
+// Esc closes the row that has focus (summary or details), otherwise the most recently opened one
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !open.size || e.target.closest("input, select, textarea")) return;
+  const tr = e.target.closest?.("#cat tr[data-k]");
+  const k = tr && open.has(tr.dataset.k) ? tr.dataset.k : [...open].pop();
+  open.delete(k); renderTable(); focusRow(k); e.preventDefault();
+});
 function applyState(push) {
   $("#q").value = state.q; $("#status").value = state.status;
   $("#activef").innerHTML = [state.sc && `<button data-clear="sc" title="Remove filter">Speed: ${esc(state.sc)} ×</button>`,
