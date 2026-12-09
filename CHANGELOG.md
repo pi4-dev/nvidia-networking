@@ -11,6 +11,11 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-09. It still lists 431 products
+  (151 retired). The Q3450-LD rows (InfiniBand and Silicon Photonics) show
+  `engineering_sample`, the Q3300-LD row has the new ordering description, and the MUA970D row
+  lists its 2x OSFP, 2x QSFP and 2x 10GBASE-T interfaces. The layout and columns are unchanged.
+  Validation: only these four rows and the snapshot date changed.
 - Inventory snapshot 2026-12-09, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-09.md`). The Q3450-LD CPO switch
   (`920-9B36M-00MX-8ES`) changes from `pre_release` (P-Rel) to `engineering_sample` in both
