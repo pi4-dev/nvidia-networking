@@ -11,6 +11,12 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-10. It now lists 433 products
+  (151 retired). The Copper - DAC - ACC section has two new rows for the Spectrum-6 LACC
+  splitters `980-9IAO6-00X00x` and `980-9IAQ6-00X00x` (13 current). The ConnectX-7 OCP 3.0 rows
+  `MCX75343AMC-NEAC` and `MCX75343AMS-NEAC` show the NVIDIA OPNs `900-9X7AX-004NMC0` and
+  `900-9X7AX-003NMC0`. The layout and columns are unchanged. Validation: only these rows,
+  the Contents count and the snapshot date changed.
 - Inventory snapshot 2026-12-10, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-10.md`). The completeness check now parses every table
   on manual pages that list part numbers, so it found ordering-table OPNs that earlier runs
