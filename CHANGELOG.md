@@ -11,6 +11,13 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2026-12-10 and matches
+  `network_equipment.md`: 433 products (151 retired). The Copper - DAC - ACC tab and All products
+  have rows for `980-9IAO6-00X00x` and `980-9IAQ6-00X00x`. The `MCX75343AMC-NEAC` and
+  `MCX75343AMS-NEAC` rows show their new NVIDIA OPNs. The All products and Search formula
+  ranges now reach row 434, and the Info counts and date are updated. The tabs and columns are
+  unchanged. Validation: after a recalculation in LibreOffice, searching "9iaq6" returned the
+  `980-9IAQ6-00X00x` row. Not tested in Excel.
 - `network_equipment.md` is updated for snapshot 2026-12-10. It now lists 433 products
   (151 retired). The Copper - DAC - ACC section has two new rows for the Spectrum-6 LACC
   splitters `980-9IAO6-00X00x` and `980-9IAQ6-00X00x` (13 current). The ConnectX-7 OCP 3.0 rows
