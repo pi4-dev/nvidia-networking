@@ -11,6 +11,22 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-10, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-10.md`). The completeness check now parses every table
+  on manual pages that list part numbers, so it found ordering-table OPNs that earlier runs
+  missed. Backfill: two LinkX Linear Active Copper splitter records from the Spectrum-6
+  manual's interconnect table (page updated 2026-11-04). `980-9IAO6-00X001`/`-00X002` is
+  1600G to 2x800G, and `980-9IAQ6-00X001`/`-00X002` is 1600G to 4x400G. Both are OSFP RHS to
+  RHS, Ethernet, status `active`, and each has a summary and a copper detail record. The
+  table publishes no LinkX model number, so the OPN family is the model. Correction: ConnectX-7
+  OCP 3.0 `MCX75343AMC-NEAC` and `MCX75343AMS-NEAC` now carry their NVIDIA SKUs
+  `900-9X7AX-004NMC0` and `900-9X7AX-003NMC0` with lifecycle `MP`. Before, the inventory
+  repeated the legacy OPN as the NVIDIA OPN. Nothing was removed. Validation: a JSON diff
+  shows only these changes plus the snapshot date, the LinkX summary counts and a note. Every
+  row of the ordering tables that have a lifecycle column matches the inventory, and
+  `site/build.py` ran (425 catalog records). Limitations: switch and appliance FRUs and part
+  numbers mentioned only outside ordering tables are still not recorded. LinkX detail
+  attributes were not re-compared.
 - `network_equipment.xlsx` is updated for snapshot 2026-12-09 and matches
   `network_equipment.md`: 431 products (151 retired). The Q3450-LD, Q3300-LD and MUA970D cells
   changed on the category tabs, All products (including its search-text column), and the Info
