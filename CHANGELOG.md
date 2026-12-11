@@ -11,6 +11,11 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-11. It still lists 433 products
+  (151 retired). The Interfaces and Description cells of the Spectrum-6 rows SN6600-LD,
+  SN6600, SN6810-LD and SN6800-LD now show the RHS/IHS OSFP cage types and the QSFP112 and
+  SFP28 ports. The layout and columns are unchanged. Validation: only these four rows and the
+  snapshot date changed.
 - Inventory snapshot 2026-12-11, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-11.md`). Correction to the Spectrum-6 SN6000 switch
   interfaces, from the sn6000hw introduction and ordering pages (updated 2026-12-10).
