@@ -11,6 +11,18 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-11, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-11.md`). Correction to the Spectrum-6 SN6000 switch
+  interfaces, from the sn6000hw introduction and ordering pages (updated 2026-12-10).
+  SN6600-LD now lists 64x OSFP RHS cages (`OSFP-flattop`) and 1x QSFP112. SN6600 lists
+  64x OSFP IHS cages (`OSFP-finned`), 1x QSFP112 and 2x SFP28 (25/10/1GbE; port count `25G: 2`).
+  SN6810-LD gains 1x QSFP112 and SN6800-LD gains 4x QSFP112. Their port compatibility entries
+  now point to the manual and list these pluggables. The part numbers and statuses are
+  unchanged, and nothing was added or removed. Validation: a JSON diff shows only these four
+  records, their compatibility entries, the snapshot date and a note. Every part number in the
+  manual tables was checked against the inventory, and so were 331 rows with a lifecycle
+  column. Limitations: FRUs and part numbers outside ordering tables are still not recorded,
+  and LinkX detail attributes were not re-compared.
 - `network_equipment.xlsx` is updated for snapshot 2026-12-10 and matches
   `network_equipment.md`: 433 products (151 retired). The Copper - DAC - ACC tab and All products
   have rows for `980-9IAO6-00X00x` and `980-9IAQ6-00X00x`. The `MCX75343AMC-NEAC` and
