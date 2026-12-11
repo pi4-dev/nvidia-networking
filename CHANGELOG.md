@@ -11,6 +11,12 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2026-12-11 and matches
+  `network_equipment.md`: 433 products (151 retired). On the Ethernet switches tab and in
+  All products (including its Details column), the Ports / cages and Description cells of
+  SN6600-LD, SN6600, SN6810-LD and SN6800-LD changed, and so did the Info snapshot date. The
+  tabs, columns and formulas are unchanged. Validation: after a recalculation in LibreOffice,
+  searching "SFP28 (25/10/1GbE)" returned the SN6600 row. Not tested in Excel.
 - `network_equipment.md` is updated for snapshot 2026-12-11. It still lists 433 products
   (151 retired). The Interfaces and Description cells of the Spectrum-6 rows SN6600-LD,
   SN6600, SN6810-LD and SN6800-LD now show the RHS/IHS OSFP cage types and the QSFP112 and
