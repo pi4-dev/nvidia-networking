@@ -11,6 +11,22 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-15, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-15.md`). Correction to the Spectrum-3 SN4000 switches,
+  from the sn4000hw introduction, specifications and data-interfaces pages (updated
+  2026-12-14). SN4700D now has the same breakout port counts as SN4700 (32x 400G, 64x 200G,
+  128x 100G and lower speeds), and its throughput is `12.8 Tb/s` instead of `12.8 Tb/s class`.
+  The EOL SN4600 (QSFP56) gains its breakout port counts, and its port compatibility entry now
+  lists QSFP56/QSFP28 and 200GbE to 1GbE. Before, it repeated the SN4600C values (QSFP28,
+  100GbE). The SN4600C, SN4700 and SN4700D compatibility entries list every supported speed and
+  point to the data-interfaces page. Part numbers and lifecycles are unchanged, and nothing was
+  added or removed. Validation: a JSON diff shows only these two records, four compatibility
+  entries, the snapshot date and a note. The 139 index links match the previous run, and 1,009
+  table part numbers from 1,864 pages were checked against the inventory: none from a page
+  updated after the previous run is missing. `site/build.py` ran (425 catalog records).
+  Limitations: the manual's conflicting throughput figures (25.6 vs 12.8 Tb/s) were left as
+  they were for SN4600, SN4600C and SN4700. FRUs and part numbers outside ordering tables are
+  still not recorded, and LinkX detail attributes were not re-compared.
 - `network_equipment.xlsx` is updated for snapshot 2026-12-11 and matches
   `network_equipment.md`: 433 products (151 retired). On the Ethernet switches tab and in
   All products (including its Details column), the Ports / cages and Description cells of
