@@ -11,6 +11,12 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2026-12-15 and matches
+  `network_equipment.md`: 433 products (151 retired). The SN4700D throughput cell on the
+  Ethernet switches tab and its All products Details cell now show `12.8 Tb/s`, and the Info
+  snapshot date changed. The tabs, columns and formulas are unchanged. Validation: after a
+  recalculation in LibreOffice, searching "SN4700D" returned the SN4700D row. Not tested in
+  Excel.
 - `network_equipment.md` is updated for snapshot 2026-12-15. It still lists 433 products
   (151 retired). The SN4700D row shows throughput `12.8 Tb/s` instead of `12.8 Tb/s class`.
   Port counts and compatibility are not columns of this file. The layout and columns are
