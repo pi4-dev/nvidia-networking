@@ -11,6 +11,10 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-15. It still lists 433 products
+  (151 retired). The SN4700D row shows throughput `12.8 Tb/s` instead of `12.8 Tb/s class`.
+  Port counts and compatibility are not columns of this file. The layout and columns are
+  unchanged. Validation: only this row and the snapshot date changed.
 - Inventory snapshot 2026-12-15, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-15.md`). Correction to the Spectrum-3 SN4000 switches,
   from the sn4000hw introduction, specifications and data-interfaces pages (updated

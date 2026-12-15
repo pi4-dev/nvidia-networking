@@ -1,6 +1,6 @@
 # NVIDIA Network Equipment
 
-_Snapshot **2026-12-11**, schema **v11**, Europe/Warsaw. Generated from `data/nvidia-interconnects.json`; all products including retired ones. In each category current products come first, then a "Retired (EoL / legacy / no longer for sale)" subsection._
+_Snapshot **2026-12-15**, schema **v11**, Europe/Warsaw. Generated from `data/nvidia-interconnects.json`; all products including retired ones. In each category current products come first, then a "Retired (EoL / legacy / no longer for sale)" subsection._
 
 `IB` = InfiniBand, `ETH` = Ethernet, `NVL` = NVLink. OSFP finned/flat-top variants are separate rows. Statuses: `MP` mass production, `pre_release` (P-Rel), `engineering_sample`, `prototype`, `documented` (no lifecycle published), `active`/`planned` (LinkX), retired: `end_of_life`, `end_of_support`, `legacy`, `no_longer_for_sale`. `—` = not stated by the source.
 
@@ -182,7 +182,7 @@ _None._
 | SN4700 | Ethernet switch | Spectrum-3 SN4000 | MP | MSN4700-WS2FC / MSN4700-WS2RC | 920-9N301-00FB-0C0, 920-9N301-00RB-0C0 | 400GbE | 32x QSFP-DD (400GbE) | 12.8 Tb/s; 8.4 Bpps | 1U | — | 920-9N301-00FB-0C0: MP, 920-9N301-00RB-0C0: MP | Spectrum-3 SN4000 1U 400GbE Ethernet switch: 32x QSFP-DD 400GbE | [NVIDIA](https://networking-docs.nvidia.com/sn4000hw) |
 | SN3420 | Ethernet switch | Spectrum-2 SN3000 | MP | MSN3420-CB2FC / MSN3420-CB2RC / MSN3420-CB2FO / MSN3420-CB2F / MSN3420-CB2RO / MSN3420-CB2R | 920-9N213-00F7-0C0, 920-9N213-00R7-0C0, 920-9N213-00F7-0N0, 920-9N213-00F7-0X0, 920-9N213-00R7-0N0, 920-9N213-00R7-0X0 | 100GbE | 12x QSFP28 (100GbE); 48x SFP28 (25GbE) | 2.4 Tb/s; 3.57 Bpps | 1U | — | 920-9N213-00F7-0C0: MP, 920-9N213-00R7-0C0: MP, 920-9N213-00F7-0N0: end_of_life, 920-9N213-00F7-0X0: end_of_life, 920-9N213-00R7-0N0: end_of_life, 920-9N213-00R7-0X0: end_of_life | Spectrum-2 SN3000 1U 100GbE Ethernet switch: 12x QSFP28 100GbE + 48x SFP28 25GbE | [NVIDIA](https://networking-docs.nvidia.com/sn3000hw) |
 | SN2201 | Ethernet switch | Spectrum SN2000 | MP | MSN2201-CB2FC / MSN2201-CB2RC / MSN2201-CSMRC | 920-9N110-00F1-0C0, 920-9N110-00R1-0C0, 920-9N110-00R1-NC0 | 100GbE | 48x RJ45; 4x QSFP28 (100GbE) | 448 Gb/s; 667 Mpps | 1U | — | 920-9N110-00F1-0C0: MP, 920-9N110-00R1-0C0: MP, 920-9N110-00R1-NC0: MP | Spectrum SN2000 1U 100GbE Ethernet switch: 48x RJ45 + 4x QSFP28 100GbE | [NVIDIA](https://networking-docs.nvidia.com/sn2201hw) |
-| SN4700D | Ethernet switch | Spectrum-3 SN4000 | MP | MSN4700-WSARC | 920-9N301-00RB-NC0 | 400GbE | 32x QSFP-DD (400GbE) | 12.8 Tb/s class | 1U | DC power | 920-9N301-00RB-NC0: MP | Spectrum-3 SN4000 1U 400GbE Ethernet switch: 32x QSFP-DD 400GbE | [NVIDIA](https://networking-docs.nvidia.com/sn4000hw) |
+| SN4700D | Ethernet switch | Spectrum-3 SN4000 | MP | MSN4700-WSARC | 920-9N301-00RB-NC0 | 400GbE | 32x QSFP-DD (400GbE) | 12.8 Tb/s | 1U | DC power | 920-9N301-00RB-NC0: MP | Spectrum-3 SN4000 1U 400GbE Ethernet switch: 32x QSFP-DD 400GbE | [NVIDIA](https://networking-docs.nvidia.com/sn4000hw) |
 
 ### Ethernet switches: Retired (EoL / legacy / no longer for sale)
 
