@@ -11,6 +11,21 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-16, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-16.md`). Added the LinkX active copper splitter
+  **MCA7K20**. Its manual (`mca7k20osfpihsrhs`, revision 1.0, Dec. 2026) is a new link on the
+  Interconnect index. The cable splits 1600Gb/s OSFP to 4x 400Gb/s OSFP. Its switch end is
+  OSFP finned (IHS), for Quantum-3, and its four ends are OSFP flat-top (RHS), for ConnectX-8/9
+  adapters. It reaches up to 2 m and is InfiniBand only. Part numbers: `980-9IAQ5-00X001`,
+  `980-9IAQ5-00X01A` and `980-9IAQ5-00X002`. It has an `active` and a `copper` record, and
+  the LinkX summary counts went up by one (80 total, 49 active, 14 active copper). Status is
+  `active` because the ordering table has no lifecycle column. Validation: the 140 index links
+  were read (one more than on 2026-12-15), and so were 1,674 manual pages. Of the 1,039 part
+  numbers in their tables, the MCA7K20 ones were the only new ones missing from the inventory.
+  A JSON diff shows only the two records, the summary counts, the snapshot date and a note.
+  `site/build.py` ran (426 catalog records). Limitations: FRUs and part numbers outside ordering
+  tables are still not recorded, and LinkX detail attributes of existing records were not
+  re-compared.
 - `network_equipment.xlsx` is updated for snapshot 2026-12-15 and matches
   `network_equipment.md`: 433 products (151 retired). The SN4700D throughput cell on the
   Ethernet switches tab and its All products Details cell now show `12.8 Tb/s`, and the Info
