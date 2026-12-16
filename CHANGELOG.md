@@ -11,6 +11,13 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2026-12-16 and matches
+  `network_equipment.md`: 434 products (151 retired). The Copper - DAC - ACC tab and All
+  products have a row for the MCA7K20 active copper splitter (`980-9IAQ5-00X001`, `-00X01A`,
+  `-00X002`) with its link. The All products and Search formula ranges now reach row 435,
+  and the Info count and date are updated. The tabs and columns are unchanged. Validation:
+  after a recalculation in LibreOffice, searching "9iaq5" returned the MCA7K20 row. Not
+  tested in Excel.
 - `network_equipment.md` is updated for snapshot 2026-12-16. It now lists 434 products
   (151 retired). The Copper - DAC - ACC section has a new row for the MCA7K20 active copper
   splitter (`980-9IAQ5-00X001`, `-00X01A`, `-00X002`; 14 current). The layout and columns are
