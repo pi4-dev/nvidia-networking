@@ -1,6 +1,6 @@
 # NVIDIA Network Equipment
 
-_Snapshot **2026-12-15**, schema **v11**, Europe/Warsaw. Generated from `data/nvidia-interconnects.json`; all products including retired ones. In each category current products come first, then a "Retired (EoL / legacy / no longer for sale)" subsection._
+_Snapshot **2026-12-16**, schema **v11**, Europe/Warsaw. Generated from `data/nvidia-interconnects.json`; all products including retired ones. In each category current products come first, then a "Retired (EoL / legacy / no longer for sale)" subsection._
 
 `IB` = InfiniBand, `ETH` = Ethernet, `NVL` = NVLink. OSFP finned/flat-top variants are separate rows. Statuses: `MP` mass production, `pre_release` (P-Rel), `engineering_sample`, `prototype`, `documented` (no lifecycle published), `active`/`planned` (LinkX), retired: `end_of_life`, `end_of_support`, `legacy`, `no_longer_for_sale`. `—` = not stated by the source.
 
@@ -8,7 +8,7 @@ _Snapshot **2026-12-15**, schema **v11**, Europe/Warsaw. Generated from `data/nv
 
 - [Transceivers](#transceivers) — 38 current, 6 retired
 - [AOC](#aoc) — 3 current, 7 retired
-- [Copper - DAC - ACC](#copper---dac---acc) — 13 current, 18 retired
+- [Copper - DAC - ACC](#copper---dac---acc) — 14 current, 18 retired
 - [LinkX accessories](#linkx-accessories) — 7 current, 0 retired
 - [Other LinkX products](#other-linkx-products) — 1 current, 0 retired
 - [Ethernet switches](#ethernet-switches) — 12 current, 9 retired
@@ -105,6 +105,7 @@ LinkX product families no longer for sale (family-level rows):
 | MCA4K00 | RHS-to-RHS | active | MCA4K00 | 980-9IAM1-00X001, 980-9IAM2-00X001, 980-9IAM4-00X001 | 1600G | OSFP-flattop -> OSFP-flattop | 1x 1600Gb/s OSFP to OSFP | Copper | max 1.1 m | IB/ETH/NVL | MCA4K00 1600Gbps to 1600Gbps OSFP Active Copper Cable Product Specifications | [NVIDIA](https://networking-docs.nvidia.com/mca4k00hw) |
 | MCA4K50 | IHS-to-IHS | active | MCA4K50 | 980-9IAM5-00X001, 980-9IAM5-00X01A, 980-9IAM3-00X002, 980-9IAM3-00X02A, 980-9IAM3-00X003 | 1600G | OSFP-finned -> OSFP-finned | 1x 1600Gb/s OSFP to OSFP | Copper | max 3 m | IB | MCA4K50 1600Gbps to 1600Gbps OSFP Active Copper Cable | [NVIDIA](https://networking-docs.nvidia.com/mca4k50osfp1600) |
 | MCA7K10 | IHS-to-2xRHS | active | MCA7K10 | 980-9IAO5-00X001, 980-9IAO5-00X01A, 980-9IAO5-00X002 | 1600G | OSFP-finned -> 2xOSFP-flattop | 2x 2x800Gb/s OSFP to 2xOSFP | Copper | max 2 m | IB/ETH | MCA7K10 1600Gb/s to 2x800Gb/s, OSFP to 2xOSFP, IHS to RHS Active Copper Splitter Cable | [NVIDIA](https://networking-docs.nvidia.com/9809iao500xxxxrhs2x800) |
+| MCA7K20 | IHS-to-4xRHS | active | MCA7K20 | 980-9IAQ5-00X001, 980-9IAQ5-00X01A, 980-9IAQ5-00X002 | 1600G | OSFP-finned -> 4xOSFP-flattop | 4x 4x400Gb/s OSFP to 4xOSFP | Copper | max 2 m | IB | MCA7K20 1600Gb/s OSFP to 4x400Gb/s OSFP IHS to RHS Active Copper Splitter Cable | [NVIDIA](https://networking-docs.nvidia.com/mca7k20osfpihsrhs) |
 | MCA4J80-Nxxx | finned | active | MCA4J80-N003 / MCA4J80-N004 / MCA4J80-N005 | 980-9I60Z-00N003, 980-9I601-00N004, 980-9I602-00N005 | 800G | OSFP-finned -> OSFP-finned | 2x 2x400Gb/s OSFP to OSFP | Copper | max 5 m | IB | MCA4J80-Nxxx 800Gb/s Twin-port OSFP to 2x400Gb/s OSFP InfiniBand ACC Product Specifications | [NVIDIA](https://networking-docs.nvidia.com/mca4j80nxxx800pub) |
 | MCA4J80-Nxxx-FLT | flat-top | active | MCA4J80-N003-FLT | 980-9I600-00N003 | 800G | OSFP-flattop -> OSFP-flattop | 2x 2x400Gb/s OSFP to OSFP | Copper | max 3 m | IB | MCA4J80-Nxxx 800Gbps Twin-port 2x400Gbps OSFP to 2x400Gbps OSFP InfiniBand LACC | [NVIDIA](https://networking-docs.nvidia.com/mca4j80nxxx800pub) |
 | MCA4J80-Nxxx-FTF | flat-to-finned | active | MCA4J80-N003-FTF | 980-9I601-00N003 | 800G | OSFP-flattop -> OSFP-finned | 2x 2x400Gb/s OSFP to OSFP | Copper | max 3 m | IB | MCA4J80-Nxxx 800Gbps Twin-port 2x400Gbps OSFP to 2x400Gbps OSFP InfiniBand LACC | [NVIDIA](https://networking-docs.nvidia.com/mca4j80nxxx800pub) |

@@ -11,6 +11,10 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-16. It now lists 434 products
+  (151 retired). The Copper - DAC - ACC section has a new row for the MCA7K20 active copper
+  splitter (`980-9IAQ5-00X001`, `-00X01A`, `-00X002`; 14 current). The layout and columns are
+  unchanged. Validation: only this row, the Contents count and the snapshot date changed.
 - Inventory snapshot 2026-12-16, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-16.md`). Added the LinkX active copper splitter
   **MCA7K20**. Its manual (`mca7k20osfpihsrhs`, revision 1.0, Dec. 2026) is a new link on the
