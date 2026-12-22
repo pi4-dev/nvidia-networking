@@ -11,6 +11,23 @@ on `main`.
 
 ### Changed
 
+- Report page, change history: a product that is retired in the newest snapshot is now hidden
+  by default in every history entry, including the entry where it became retired. Before,
+  entries from when it still counted as current stayed visible. "Show EoL / retired" still
+  shows them (`site/build.py`).
+- Inventory snapshot 2026-12-22, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-22.md`). Status correction (backfill): 90 records go
+  from `documented` to `end_of_life`: 80 ConnectX-6, 6 Dx and 6 Lx adapters (PCIe and OCP 3.0),
+  6 BlueField-2 controllers, BlueField-3 DPU B3210 and B3210E, and BlueField-3 SuperNIC B3210L
+  and B3140L. Their manuals list them under an "EOL'ed" or "Legacy (EOL)" heading in tables
+  without a lifecycle column, which earlier runs did not read as a status. BlueField-3 DPU B3240
+  stays `MP`, but three of its four SKUs are now `end_of_life` in `sku_lifecycle` and in its
+  description. Retired hardware records go from 120 to 210, so the page hides these products by
+  default. Nothing was added or removed, and part numbers are unchanged. Validation: a JSON
+  diff shows only these changes, the snapshot date, two summary counts and a note. The 140 index
+  links match the previous run, and no ordering-table product OPN from 1,859 manual pages is
+  missing. `site/build.py` ran (426 catalog records). Limitations: FRUs and part numbers outside
+  ordering tables are still not recorded, and LinkX detail attributes were not re-compared.
 - `network_equipment.xlsx` is updated for snapshot 2026-12-16 and matches
   `network_equipment.md`: 434 products (151 retired). The Copper - DAC - ACC tab and All
   products have a row for the MCA7K20 active copper splitter (`980-9IAQ5-00X001`, `-00X01A`,

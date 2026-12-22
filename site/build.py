@@ -298,6 +298,9 @@ def history():
             snaps[date] = (sha, d)
     out = []
     prev = prev_schema = None
+    # products retired in the newest snapshot are flagged in every entry, so the page hides them by default
+    now_retired = {k for k, (r, _m, sid) in history_keys(snaps[max(snaps)][1]).items()
+                   if is_retired(r, sid)} if snaps else set()
     for date in sorted(snaps):
         sha, d = snaps[date]
         keys = history_keys(d)
@@ -307,14 +310,15 @@ def history():
         if prev is not None:
             for k, (r, m, sid) in keys.items():
                 if k not in prev:
-                    entry["added"].append({"model": m, "scope": sid, "ret": is_retired(r, sid)})
+                    entry["added"].append({"model": m, "scope": sid, "ret": k in now_retired or is_retired(r, sid)})
                 elif json.dumps(prev[k][0], sort_keys=True) != json.dumps(r, sort_keys=True) or prev[k][2] != sid:
-                    # retired = retired both before and after (a product that becomes retired is shown)
+                    # retired = retired now, or both before and after this change
                     entry["changed"].append({"model": m, "scope": sid, "fields": diff_fields(prev[k][0], r),
-                                             "ret": is_retired(r, sid) and is_retired(prev[k][0], prev[k][2])})
+                                             "ret": k in now_retired
+                                             or (is_retired(r, sid) and is_retired(prev[k][0], prev[k][2]))})
             for k, (r, m, sid) in prev.items():
                 if k not in keys:
-                    entry["removed"].append({"model": m, "scope": sid, "ret": is_retired(r, sid)})
+                    entry["removed"].append({"model": m, "scope": sid, "ret": k in now_retired or is_retired(r, sid)})
             entry["schema_changed"] = prev_schema != d.get("schema_version")
         else:
             entry["first"] = True
