@@ -37,6 +37,8 @@ Generated catalog of all NVIDIA networking products in the inventory, including 
 - NVIDIA LinkX transceivers
 - NVIDIA LinkX copper, optical, and adapter interconnects
 
+Not inventoried, by decision of the repository owner (2026-12-22): field-replaceable units of switches and appliances (fans, PSUs, rail kits, power cords, laser sources) and the UFM software manuals. The replacement parts already recorded for CS7500/CS8500 stay.
+
 The file is intended for quick technical lookup and comparison.
 
 ### `data/nvidia-interconnects.json`

@@ -174,11 +174,18 @@ Every row below is a backfill correction: `status` and the matching `sku_lifecyc
 - **No published lifecycle**: products still marked `documented` are in tables with neither a lifecycle column nor an EoL heading. They include BlueField-1 and some ConnectX-6 Dx/Lx cards.
 - **Not refreshed**: LinkX detail attributes (reach, medium, fabric) were not re-compared field by field.
 
-## Questions for you
+## Follow-up (same day, after the owner's answers)
 
-- Should switch and appliance FRUs go into `replacement_parts`, as they already do for CS7500/CS8500?
-- The 7 UFM software manuals (ufmxdrenterpriseappsw, ufmxdrdcenterpriseappsw, ufmcyberai, ufmxdrcyberaiappsw, ufmenterpriseappliancesw, ufmsdnappswum, ufmsdnappcli) are not inventoried. Should they be tracked?
-- B3240 mixes one current and three EoL SKUs in one record. Should it be split, so that the EoL SKUs are hidden by default too?
+- **B3240 split** by mechanical variant. Part numbers are unchanged, and retired hardware records go from 210 to 212 (130 current). Source: [bf3dpu](https://networking-docs.nvidia.com/bf3dpu).
+
+| Model | NVIDIA OPN | status |
+|---|---|---|
+| BlueField-3 DPU B3240 (single-slot, cold-aisle servers only) | `900-9D3B6-00CN-PA0` | `MP` |
+| BlueField-3 DPU B3240 (dual-slot) | `900-9D3B6-00CN-AB0`, `900-9D3B6-00SN-AB0` | `end_of_life` |
+| BlueField-3 DPU B3240 (liquid-cooled) | `900-9D3L6-00CN-AA0` | `end_of_life` |
+
+- **Switch and appliance FRUs**: will not be inventoried. The replacement parts already recorded for CS7500/CS8500 stay.
+- **UFM software manuals**: will not be inventoried.
 
 ---
 Generated for `data/nvidia-interconnects.json` (schema v11, snapshot 2026-12-22) in https://github.com/pi4-dev/nvidia-networking. Report page: https://pi4-dev.github.io/nvidia-networking/

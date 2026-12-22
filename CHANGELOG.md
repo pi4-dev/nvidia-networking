@@ -11,6 +11,18 @@ on `main`.
 
 ### Changed
 
+- BlueField-3 DPU B3240 is split by mechanical variant in `data/nvidia-interconnects.json`,
+  `network_equipment.md` and `network_equipment.xlsx`. `BlueField-3 DPU B3240` is now only the
+  single-slot card for cold-aisle servers (`900-9D3B6-00CN-PA0`, `MP`). The dual-slot card
+  (`900-9D3B6-00CN-AB0`, `-00SN-AB0`) and the liquid-cooled card (`900-9D3L6-00CN-AA0`) have
+  their own `end_of_life` records, so they are hidden by default. The inventory has 436 products
+  (243 retired); snapshot date and schema v11 are unchanged. Workbook formula and filter ranges
+  now reach row 437. The 2026-12-22 report has a follow-up section. Validation: the Markdown and
+  workbook rows match, `site/build.py` ran (428 catalog records), and a LibreOffice search for
+  "B3240" returned the three cards. Not tested in Excel.
+- Scope decision by the repository owner, recorded in `README.md` and the dataset notes: switch
+  and appliance FRUs and the UFM software manuals are not inventoried. Later runs should not list
+  them as coverage gaps or ask about them. The CS7500/CS8500 replacement parts stay.
 - `network_equipment.xlsx` is updated for snapshot 2026-12-22 and matches
   `network_equipment.md`: 434 products (241 retired). On the DPU, SuperNIC and Network adapters
   tabs, 90 rows moved to the grey retired rows with status `end_of_life`. All products has the
