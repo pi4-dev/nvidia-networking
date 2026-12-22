@@ -11,6 +11,11 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-22. It still lists 434 products, now
+  with 241 retired (was 151). 90 rows moved to the Retired subsections with status
+  `end_of_life`: 80 network adapters, 8 DPU rows and 2 SuperNIC rows. The B3240 description
+  lists its end-of-life SKUs. The columns are unchanged. Validation: apart from status and
+  position, only the B3240 row changed.
 - Report page, change history: a product that is retired in the newest snapshot is now hidden
   by default in every history entry, including the entry where it became retired. Before,
   entries from when it still counted as current stayed visible. "Show EoL / retired" still
