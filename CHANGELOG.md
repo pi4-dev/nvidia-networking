@@ -11,6 +11,13 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2026-12-22 and matches
+  `network_equipment.md`: 434 products (241 retired). On the DPU, SuperNIC and Network adapters
+  tabs, 90 rows moved to the grey retired rows with status `end_of_life`. All products has the
+  same statuses and order, and the Info date and retired count are updated. The tabs, columns
+  and formula ranges are unchanged. Validation: model, status and link match the Markdown file
+  for all 434 rows. After a recalculation in LibreOffice, searching "B3140L" returned that
+  row as `end_of_life`. Not tested in Excel.
 - `network_equipment.md` is updated for snapshot 2026-12-22. It still lists 434 products, now
   with 241 retired (was 151). 90 rows moved to the Retired subsections with status
   `end_of_life`: 80 network adapters, 8 DPU rows and 2 SuperNIC rows. The B3240 description
