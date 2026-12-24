@@ -11,6 +11,10 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-24. It still lists 436 products, now with
+  247 retired (was 243). The four ConnectX-6 Dx OCP 2.0 rows (`MCX623405*`) moved to the Retired
+  subsection of Network adapters with status `end_of_life`. The columns are unchanged. Validation:
+  apart from these rows, only the Contents count and the snapshot date changed.
 - Inventory snapshot 2026-12-24, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-24.md`). Status correction (backfill): the four ConnectX-6
   Dx OCP 2.0 cards MCX623405AC-CDAN, MCX623405AC-VDAN, MCX623405AN-CDAN and MCX623405AN-VDAN go from
