@@ -11,6 +11,17 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-24, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-24.md`). Status correction (backfill): the four ConnectX-6
+  Dx OCP 2.0 cards MCX623405AC-CDAN, MCX623405AC-VDAN, MCX623405AN-CDAN and MCX623405AN-VDAN go from
+  `documented` to `end_of_life`, so the page hides them by default. Their manual lists them under
+  "Legacy (EOL) Ordering Part Numbers"; the title is bold text, not a heading, so the 2026-12-22
+  correction missed it. Retired hardware records go from 212 to 216 (126 current). Nothing was
+  added or removed, and part numbers are unchanged. Validation: a JSON diff shows only these
+  records, the snapshot date, two summary counts and a note. The 140 index links match the previous
+  run, no ordering-table product OPN is missing, and every lifecycle published in a table column
+  matches the inventory. `site/build.py` ran. Limitations: part numbers outside ordering tables are
+  still not recorded, and LinkX detail attributes were not re-compared.
 - BlueField-3 DPU B3240 is split by mechanical variant in `data/nvidia-interconnects.json`,
   `network_equipment.md` and `network_equipment.xlsx`. `BlueField-3 DPU B3240` is now only the
   single-slot card for cold-aisle servers (`900-9D3B6-00CN-PA0`, `MP`). The dual-slot card
