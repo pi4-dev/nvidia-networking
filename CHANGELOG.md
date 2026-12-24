@@ -11,6 +11,13 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2026-12-24 and matches `network_equipment.md`:
+  436 products (247 retired). On the Network adapters tab and in All products, the four
+  ConnectX-6 Dx OCP 2.0 rows (`MCX623405*`) moved to the grey retired rows with status
+  `end_of_life`, and the Info date and retired count changed. The tabs, columns and formulas are
+  unchanged. Validation: model, status and link match the Markdown file for all rows. After a
+  recalculation in LibreOffice, searching "MCX623405" returned the four cards as `end_of_life`.
+  Not tested in Excel.
 - `network_equipment.md` is updated for snapshot 2026-12-24. It still lists 436 products, now with
   247 retired (was 243). The four ConnectX-6 Dx OCP 2.0 rows (`MCX623405*`) moved to the Retired
   subsection of Network adapters with status `end_of_life`. The columns are unchanged. Validation:
