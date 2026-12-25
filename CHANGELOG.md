@@ -11,6 +11,10 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-25. It now lists 439 products (248
+  retired). New rows: `MAM1Q00A-QSA_E` and `MAM1Q00A-QSA28_E` in LinkX accessories, and
+  `SFP25G-AOCxxM-TG` among the retired AOCs. The columns are unchanged. Validation: only these rows,
+  two Contents counts and the snapshot date changed.
 - Inventory snapshot 2026-12-25, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-25.md`). Backfill of eight LinkX part numbers that were in
   NVIDIA's ordering tables but missing here, as three new records: accessories `MAM1Q00A-QSA_E` and

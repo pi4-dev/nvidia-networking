@@ -1,15 +1,15 @@
 # NVIDIA Network Equipment
 
-_Snapshot **2026-12-24**, schema **v11**, Europe/Warsaw. Generated from `data/nvidia-interconnects.json`; all products including retired ones. In each category current products come first, then a "Retired (EoL / legacy / no longer for sale)" subsection._
+_Snapshot **2026-12-25**, schema **v11**, Europe/Warsaw. Generated from `data/nvidia-interconnects.json`; all products including retired ones. In each category current products come first, then a "Retired (EoL / legacy / no longer for sale)" subsection._
 
 `IB` = InfiniBand, `ETH` = Ethernet, `NVL` = NVLink. OSFP finned/flat-top variants are separate rows. Statuses: `MP` mass production, `pre_release` (P-Rel), `engineering_sample`, `prototype`, `documented` (no lifecycle published), `active`/`planned` (LinkX), retired: `end_of_life`, `end_of_support`, `legacy`, `no_longer_for_sale`. `—` = not stated by the source.
 
 ## Contents
 
 - [Transceivers](#transceivers) — 38 current, 6 retired
-- [AOC](#aoc) — 3 current, 7 retired
+- [AOC](#aoc) — 3 current, 8 retired
 - [Copper - DAC - ACC](#copper---dac---acc) — 14 current, 18 retired
-- [LinkX accessories](#linkx-accessories) — 7 current, 0 retired
+- [LinkX accessories](#linkx-accessories) — 9 current, 0 retired
 - [Other LinkX products](#other-linkx-products) — 1 current, 0 retired
 - [Ethernet switches](#ethernet-switches) — 12 current, 9 retired
 - [InfiniBand switches - gateways](#infiniband-switches---gateways) — 20 current, 15 retired
@@ -97,6 +97,7 @@ LinkX product families no longer for sale (family-level rows):
 | MFS1S50-H0xxE | AOC | no_longer_for_sale | — | — | 200G | MFS1S50-H0xxE 200Gb/s QSFP56 to 2x100Gb/s QSFP56 MMF AOC Product Specifications | [NVIDIA](https://networking-docs.nvidia.com/mfs1s50h0xxe) |
 | MFA1A00-xxxx | AOC | no_longer_for_sale | MFA1A00-E001 / MFA1A00-E01A / MFA1A00-E002 / MFA1A00-E003 / MFA1A00-E004 / MFA1A00-E005 / MFA1A00-E010 / MFA1A00-E015 / MFA1A00-E020 / MFA1A00-E030 / MFA1A00-E050 / MFA1A00-E100 / MFA1A00-C003 / MFA1A00-C005 / MFA1A00-C010 / MFA1A00-C015 / MFA1A00-C020 / MFA1A00-C030 / MFA1A00-C050 / MFA1A00-C100 | — | 100G | MFA1A00-xxxx 100Gb/s QSFP28 MMF Active Optical Cable Product Specifications | [NVIDIA](https://networking-docs.nvidia.com/mfa1a00xxxxspec) |
 | MFA2P10-AXXX | AOC | no_longer_for_sale | MFA2P10-A003 / MFA2P10-A005 / MFA2P10-A007 / MFA2P10-A010 / MFA2P10-A015 / MFA2P10-A020 / MFA2P10-A030 / MFA2P10-A050 / MFA2P10-A100 | — | 25G | MFA2P10-AXXX 25GbE SFP28 AOC | [NVIDIA](https://networking-docs.nvidia.com/mfa2p10axxx25) |
+| SFP25G-AOCxxM-TG | AOC | no_longer_for_sale | SFP25G-AOC03M-TG / SFP25G-AOC05M-TG / SFP25G-AOC07M-TG / SFP25G-AOC10M-TG / SFP25G-AOC20M-TG / SFP25G-AOC30M-TG | — | 25G | SFP25G-AOCxxM-TG 25GbE SFP28 customized AOC, aqua, 3-30 m (documented in the MFA2P10 manual) | [NVIDIA](https://networking-docs.nvidia.com/mfa2p10axxx25) |
 
 ## Copper - DAC - ACC
 
@@ -147,7 +148,9 @@ LinkX product families no longer for sale (family-level rows):
 | Model | Category | Status | Legacy OPN | NVIDIA OPN | Speed | Description | Link |
 |---|---|---|---|---|---|---|---|
 | MAM1Q00A-QSA | Accessory | active | — | — | Accessories | MAM1Q00A-QSA NVIDIA DynamiX QSA™, QSFP+ to SFP+ Adapter Product Specifications | [NVIDIA](https://networking-docs.nvidia.com/mam1q00aqsadnmx) |
+| MAM1Q00A-QSA_E | Accessory | active | MAM1Q00A-QSA_E | — | Accessories | MAM1Q00A-QSA_E ETH 10GbE adapter, 40Gb/s to 10Gb/s, QSFP to SFP+, extended temperature | [NVIDIA](https://networking-docs.nvidia.com/mam1q00aqsadnmx) |
 | MAM1Q00A-QSA28 | Accessory | active | — | — | Accessories | MAM1Q00A-QSA28 NVIDIA DynamiX QSA™ QSA28, QSFP28 to SFP28 Adapter Product Specifications | [NVIDIA](https://networking-docs.nvidia.com/mam1q00aqsa28dnmx) |
+| MAM1Q00A-QSA28_E | Accessory | active | MAM1Q00A-QSA28_E | — | Accessories | MAM1Q00A-QSA28_E ETH 25GbE adapter, 100Gb/s to 25Gb/s, QSFP28 to SFP28, extended temperature | [NVIDIA](https://networking-docs.nvidia.com/mam1q00aqsa28dnmx) |
 | MFP7E10-Nxxx | Accessory | active | MFP7E10-N003 / MFP7E10-N005 / MFP7E10-N007 / MFP7E10-N010 / MFP7E10-N015 / MFP7E10-N020 / MFP7E10-N030 / MFP7E10-N050 / MFP7E10-N025 / MFP7E10-N035 / MFP7E10-N040 | — | Accessories | MFP7E10-Nxxx Optical Multimode Fiber Cable Product Specifications | [NVIDIA](https://networking-docs.nvidia.com/mfp7e10nxxx) |
 | MFP7E20-Nxxx | Accessory | active | MFP7E20-N003 / MFP7E20-N005 / MFP7E20-N007 / MFP7E20-N010 / MFP7E20-N015 / MFP7E20-N020 / MFP7E20-N030 / MFP7E20-N050 | — | Accessories | MFP7E20-Nxxx Optical Multimode Splitter Fiber Cable Product Specifications | [NVIDIA](https://networking-docs.nvidia.com/mfp7e20nxxx) |
 | MFP7E30-Nxxx | Accessory | active | MFP7E30-N001 / MFP7E30-N002 / MFP7E30-N003 / MFP7E30-N005 / MFP7E30-N007 / MFP7E30-N010 / MFP7E30-N015 / MFP7E30-N020 / MFP7E30-N030 / MFP7E30-N050 / MFP7E30-N060 / MFP7E30-N070 / MFP7E30-N100 / MFP7E30-N150 | — | Accessories | MFP7E30-Nxxx MPO-to-MPO Single-mode Fiber Cable Product Specifications | [NVIDIA](https://networking-docs.nvidia.com/mfp7e30nxxxpub) |
