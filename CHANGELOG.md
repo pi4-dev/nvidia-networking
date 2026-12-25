@@ -11,6 +11,18 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-25, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-25.md`). Backfill of eight LinkX part numbers that were in
+  NVIDIA's ordering tables but missing here, as three new records: accessories `MAM1Q00A-QSA_E` and
+  `MAM1Q00A-QSA28_E` (extended-temperature QSA adapters, `active`) and AOC `SFP25G-AOCxxM-TG`
+  (customized 25GbE SFP28 cable in 3, 5, 7, 10, 20 and 30 m, `no_longer_for_sale`, documented in the
+  MFA2P10 manual). NVIDIA publishes no SKU for them, so they are legacy OPNs. LinkX summary counts:
+  83 total, 51 active, 32 no longer for sale. Nothing was removed or changed. Validation: 140 manual
+  links and their subpages were read, and every product part number found in their ordering tables is
+  now recorded. `site/build.py` ran (429 catalog records), and in Chromium the page hid the retired
+  cable from the catalog by default. Limitations: the report page catalog has no LinkX accessories,
+  so the two adapters are only in the JSON, Markdown and Excel files. LinkX detail attributes were
+  not re-compared.
 - `network_equipment.xlsx` is updated for snapshot 2026-12-24 and matches `network_equipment.md`:
   436 products (247 retired). On the Network adapters tab and in All products, the four
   ConnectX-6 Dx OCP 2.0 rows (`MCX623405*`) moved to the grey retired rows with status
