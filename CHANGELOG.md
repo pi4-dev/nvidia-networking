@@ -11,6 +11,12 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2026-12-25 and matches `network_equipment.md`:
+  439 products (248 retired). The LinkX accessories tab has two new rows, the AOC tab has one, and
+  All products has all three. The All products and Search formula ranges now reach row 440, and the
+  Info date and counts changed. The tabs and columns are unchanged. Validation: model, status, legacy
+  OPN and link match the Markdown file for all rows. After a recalculation in LibreOffice, searching
+  "SFP25G-AOC" and "qsa28_e" each returned the new product. Not tested in Excel.
 - `network_equipment.md` is updated for snapshot 2026-12-25. It now lists 439 products (248
   retired). New rows: `MAM1Q00A-QSA_E` and `MAM1Q00A-QSA28_E` in LinkX accessories, and
   `SFP25G-AOCxxM-TG` among the retired AOCs. The columns are unchanged. Validation: only these rows,
