@@ -11,6 +11,10 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-28. It still lists 439 products (248
+  retired). Nine retired BlueField-2 rows show `PCIe FHHL`, five of them have corrected memory values,
+  and MBF2M516A-EENOT shows the NVIDIA OPN `900-9D219-0056-ST`. The columns are unchanged.
+  Validation: only these rows and the snapshot date changed.
 - Inventory snapshot 2026-12-28, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-28.md`). Corrections to nine `end_of_life` BlueField-2 cards
   (MBF2H516A/C-EE*, MBF2M516A/C-EE*) from the `bluefield2vpihw` manual. All nine go from `PCIe HHHL`
