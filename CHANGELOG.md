@@ -11,6 +11,12 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2026-12-28 with the same changes as
+  `network_equipment.md`: nine retired BlueField-2 rows on the DPU tab and in All products, and the
+  Info date. The tabs, columns and formulas are unchanged. Validation: a cell-by-cell comparison with
+  the previous file shows only these changes. After a recalculation in LibreOffice, searching
+  "900-9D219-0056-ST" returned MBF2M516A-EENOT (and MBF2H516A-CENOT, whose OPN starts the same way).
+  Not tested in Excel.
 - `network_equipment.md` is updated for snapshot 2026-12-28. It still lists 439 products (248
   retired). Nine retired BlueField-2 rows show `PCIe FHHL`, five of them have corrected memory values,
   and MBF2M516A-EENOT shows the NVIDIA OPN `900-9D219-0056-ST`. The columns are unchanged.
