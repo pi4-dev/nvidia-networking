@@ -11,6 +11,18 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-28, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-28.md`). Corrections to nine `end_of_life` BlueField-2 cards
+  (MBF2H516A/C-EE*, MBF2M516A/C-EE*) from the `bluefield2vpihw` manual. All nine go from `PCIe HHHL`
+  to `PCIe FHHL`. MBF2M516A-EENOT now has the NVIDIA SKU `900-9D219-0056-ST` with its lifecycle
+  (backfill); before, it repeated the legacy OPN. The five MBF2M516* descriptions now give 16GB DDR
+  and 64GB or 128GB eMMC, because NVIDIA's table prints these values one column off. Nothing was
+  added or removed, and no status changed. Validation: a JSON diff shows only these records, the
+  snapshot date and a note. 140 manual links and their subpages were read, and with exact matching
+  no other ordering-table product OPN is missing. `site/build.py` ran (429 catalog records), and in
+  Chromium the page hid the nine cards from the catalog and history by default. Limitations: the
+  SKU is recorded as printed and seems to lack its last digit. Form factors of other manuals and
+  LinkX detail attributes were not re-compared.
 - `network_equipment.xlsx` is updated for snapshot 2026-12-25 and matches `network_equipment.md`:
   439 products (248 retired). The LinkX accessories tab has two new rows, the AOC tab has one, and
   All products has all three. The All products and Search formula ranges now reach row 440, and the
