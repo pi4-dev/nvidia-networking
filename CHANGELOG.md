@@ -11,6 +11,19 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-29, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-29.md`). 20 records changed; nothing was added or removed,
+  and no part number or status changed. Backfill of required fields that were empty although the
+  manuals publish them: form factor of 15 DPU records (BlueField-3 B3210, seven BlueField-2 Ethernet
+  cards, seven BF1600 controllers), protocol `ETH` of five BF1600 controllers, cage speeds or counts
+  of SN2201 and MetroX-3 XC. Correction: Skyway-3 is NDR 400Gb/s / 400GbE, not XDR. Two BF2500 form
+  factor labels now read `PCIe FHHL`. Validation: a JSON diff shows only these records, the matching
+  interface compatibility entries, the snapshot dates and a note. 140 manual links and their
+  subpages were read, no ordering-table product OPN is missing, and every lifecycle published in a
+  table column matches the inventory. `site/build.py` ran (429 catalog records), and in Chromium the
+  sampled retired products appeared as catalog or history rows only with "Show EoL / retired" on.
+  Limitations: the Skyway-3 manual contradicts itself on speed, because its introduction page lists
+  only up to HDR and 200GbE. LinkX detail attributes were not re-compared.
 - `network_equipment.xlsx` is updated for snapshot 2026-12-28 with the same changes as
   `network_equipment.md`: nine retired BlueField-2 rows on the DPU tab and in All products, and the
   Info date. The tabs, columns and formulas are unchanged. Validation: a cell-by-cell comparison with
