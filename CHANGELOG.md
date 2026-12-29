@@ -11,6 +11,11 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2026-12-29 with the same 20 changed products as
+  `network_equipment.md`, on the category tabs and in All products, and the Info date. The tabs,
+  columns and formulas are unchanged. Validation: a cell-by-cell comparison with the previous file
+  shows only these changes. After a recalculation in LibreOffice, searching "FH3/4L" returned the
+  seven BF1600 controllers and BlueField-4, without formula errors. Not tested in Excel.
 - `network_equipment.md` is updated for snapshot 2026-12-29. It still lists 439 products (248
   retired). 20 rows changed: form factor or protocols of 17 DPU rows, and port data of SN2201,
   Skyway-3 and MetroX-3 XC. The columns are unchanged. Validation: only these rows and the snapshot
