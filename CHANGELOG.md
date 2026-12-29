@@ -11,6 +11,10 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-29. It still lists 439 products (248
+  retired). 20 rows changed: form factor or protocols of 17 DPU rows, and port data of SN2201,
+  Skyway-3 and MetroX-3 XC. The columns are unchanged. Validation: only these rows and the snapshot
+  date changed.
 - Inventory snapshot 2026-12-29, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-29.md`). 20 records changed; nothing was added or removed,
   and no part number or status changed. Backfill of required fields that were empty although the
