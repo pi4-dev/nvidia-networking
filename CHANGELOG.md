@@ -11,6 +11,10 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-30. It still lists 439 products (248
+  retired). Six transceiver rows changed: fabric of MMS4C11 (two rows) and MMS4X00-NM-HGX, and reach of
+  MMS4X00-NS400, MMA4Z00-NS400-T and MMA1Z00-NS400-T. The columns are unchanged. Validation: only
+  these rows and the snapshot date changed.
 - Inventory snapshot 2026-12-30, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-30.md`). Six LinkX transceiver records changed; nothing was
   added or removed, and no part number or status changed. Corrections: MMS4C11 (RHS and IHS) supports
