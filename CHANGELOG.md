@@ -11,6 +11,17 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-30, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-30.md`). Six LinkX transceiver records changed; nothing was
+  added or removed, and no part number or status changed. Corrections: MMS4C11 (RHS and IHS) supports
+  InfiniBand and Ethernet, not Ethernet only; MMS4X00-NS400 reaches 500 m, not 100 m; `NVL` is removed
+  from MMS4X00-NM-HGX, whose manual does not mention NVLink. Backfill: OM3 30 m and OM4 50 m reach of
+  MMA4Z00-NS400-T and MMA1Z00-NS400-T. Validation: a JSON diff shows only these records, the snapshot
+  dates and a note. 140 manual links and the subpages of the hardware manuals were read, no
+  ordering-table product OPN is missing, and every lifecycle published in a table column matches the
+  inventory. `site/build.py` ran (429 catalog records), and in Chromium the page showed the new values
+  for MMS4C11 and MMS4X00-NS400. Limitations: reach and fabric were compared for 51 of the 55 detailed
+  LinkX records. MMS4X00-NS-T stays at 100 m although its introduction page says 500 m.
 - `network_equipment.xlsx` is updated for snapshot 2026-12-29 with the same 20 changed products as
   `network_equipment.md`, on the category tabs and in All products, and the Info date. The tabs,
   columns and formulas are unchanged. Validation: a cell-by-cell comparison with the previous file
