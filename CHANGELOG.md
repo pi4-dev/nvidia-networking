@@ -11,6 +11,11 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2026-12-30 with the same six changed transceivers as
+  `network_equipment.md`, on the Transceivers tab and in All products, and the Info date. The tabs,
+  columns and formulas are unchanged. Validation: a cell-by-cell comparison with the previous file
+  shows only these changes. After a recalculation in LibreOffice, searching "980-9IAU1" returned both
+  MMS4C11 variants and the MMS4C1X family row, without formula errors. Not tested in Excel.
 - `network_equipment.md` is updated for snapshot 2026-12-30. It still lists 439 products (248
   retired). Six transceiver rows changed: fabric of MMS4C11 (two rows) and MMS4X00-NM-HGX, and reach of
   MMS4X00-NS400, MMA4Z00-NS400-T and MMA1Z00-NS400-T. The columns are unchanged. Validation: only
