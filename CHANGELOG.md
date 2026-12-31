@@ -11,6 +11,9 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2026-12-31. It still lists 439 products (248
+  retired). Six retired Ethernet switch rows gained throughput, and SN2410 its height. The columns are
+  unchanged. Validation: only these rows and the snapshot date changed.
 - Inventory snapshot 2026-12-31, schema v11 unchanged (report
   `2026/12/nvidia_interconnects_2026-12-31.md`). Backfill from the SN2000 and SN3000 manuals for six
   `end_of_life` switches (SN2010, SN2100, SN2410, SN2700, SN3700, SN3700C): port counts per speed,
