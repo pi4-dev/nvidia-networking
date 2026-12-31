@@ -545,7 +545,14 @@ $("#mx").addEventListener("pointermove", e => {
 $("#mx").addEventListener("pointerleave", () => ftip.hidden = true);
 
 /* --- render every view; re-run when the global retired switch changes --- */
-function renderAll() { renderOverview(); renderTimeline(); applyState(false); renderMatrix(); }
+/* notes that name a retired product or status follow the global switch */
+const retiredNames = P.filter(p => RETIRED.has(p.status) && !P.some(q => q.model === p.model && !RETIRED.has(q.status))).map(p => p.model).filter(Boolean);
+const noteIsRetired = n => /end_of_life|end_of_support|no_longer_for_sale|\bEOL\b|\bEoL\b|\bretired\b|\blegacy\b(?! (OPN|part))/i.test(n) || retiredNames.some(m => n.includes(m));
+function renderNotes() {
+  const all = D.notes || [], list = G.ret ? all : all.filter(n => !noteIsRetired(n)), hid = all.length - list.length;
+  $("#notes").innerHTML = list.map(n => `<li>${esc(n)}</li>`).join("") + (hid ? `<li class="retnote">${hid} note(s) about retired products hidden — use “Show EoL / retired”.</li>` : "");
+}
+function renderAll() { renderOverview(); renderTimeline(); applyState(false); renderMatrix(); renderNotes(); }
 $("#showret").checked = G.ret; $("#retsw").classList.toggle("on", G.ret);
 $("#showret").addEventListener("change", e => setRet(e.target.checked));
 if (G.ret && !new URLSearchParams(location.search).get("retired")) setRet(true); else renderAll();
@@ -558,7 +565,6 @@ secs.forEach(s => obs.observe(s));
 if (location.hash.startsWith("#catalog")) setTimeout(() => $("#catalog").scrollIntoView(), 0);
 
 /* --- notes, sources, footer --- */
-$("#notes").innerHTML = (D.notes || []).map(n => `<li>${esc(n)}</li>`).join("");
 const SRC = {linkx_interconnects:"LinkX Interconnect", ethernet_switching:"Ethernet switching", infiniband_switching_and_appliances:"InfiniBand switching",
   silicon_photonics:"Silicon Photonics", data_processing_units:"DPU / DOCA", ethernet_supernics:"SuperNIC", network_adapters:"Network adapters",
   network_adapters_pcie:"Adapters (PCIe)", network_adapters_ocp:"Adapters (OCP)", network_adapters_legacy:"Adapters (legacy)", ufm_appliances:"UFM"};

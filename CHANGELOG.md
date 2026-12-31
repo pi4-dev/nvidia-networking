@@ -11,6 +11,19 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2026-12-31, schema v11 unchanged (report
+  `2026/12/nvidia_interconnects_2026-12-31.md`). Backfill from the SN2000 and SN3000 manuals for six
+  `end_of_life` switches (SN2010, SN2100, SN2410, SN2700, SN3700, SN3700C): port counts per speed,
+  throughput, port compatibility entries with supported speeds, and the height of SN2410. Nothing was
+  added or removed, and no part number or status changed. Validation: a JSON diff shows only these
+  records and entries, the compatibility record count, the snapshot dates and a note. 140 manual links
+  and their subpages were read, and no ordering-table product OPN is missing. Limitations: SN2740 stays
+  without these values, and the manual gives no 50GbE port count for SN2410 and SN2700.
+- The report page now also hides the notes under "Notes & sources" that name retired products or
+  statuses unless "Show EoL / retired" is on, and says how many are hidden. A note that mentions both
+  current and retired products is hidden as a whole. Validation: `site/build.py` ran (429 catalog
+  records), and in Chromium 18 of 43 notes were hidden by default and shown with the switch on, the
+  sampled retired switches appeared in the catalog only with the switch on, and there were no page errors.
 - `network_equipment.xlsx` is updated for snapshot 2026-12-30 with the same six changed transceivers as
   `network_equipment.md`, on the Transceivers tab and in All products, and the Info date. The tabs,
   columns and formulas are unchanged. Validation: a cell-by-cell comparison with the previous file
