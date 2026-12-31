@@ -11,6 +11,11 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2026-12-31 with the same six switches as
+  `network_equipment.md`, on the Ethernet switches tab and in All products, and the Info date. The
+  tabs, columns and formulas are unchanged. Validation: a cell-by-cell comparison with the previous
+  file shows only these changes. After a recalculation in LibreOffice, searching "920-9N112" returned
+  SN2410, without formula errors. Not tested in Excel.
 - `network_equipment.md` is updated for snapshot 2026-12-31. It still lists 439 products (248
   retired). Six retired Ethernet switch rows gained throughput, and SN2410 its height. The columns are
   unchanged. Validation: only these rows and the snapshot date changed.
