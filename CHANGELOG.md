@@ -11,6 +11,18 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2027-01-01, schema v11 unchanged (report
+  `2027/01/nvidia_interconnects_2027-01-01.md`). Backfill of 117 product records from the manuals;
+  nothing was added or removed, and no product part number or status changed. The form factor of 97
+  adapters goes from `PCIe card` to `PCIe HHHL`. All published port speeds are listed for 17 switches
+  and the ConnectX-8 and ConnectX-9 SuperNICs. Corrections: SN3420 throughput is 4.8 Tb/s, not
+  2.4 Tb/s, and its 50GbE port count is added; four ConnectX-6 cards get their PCIe generation or lane
+  count; MMS4X50-NM gets its legacy OPN. Validation: a JSON diff shows only these fields, the snapshot
+  dates and a note. 140 manual links and their subpages were read, and no ordering-table product OPN is
+  missing. `site/build.py` ran (429 catalog records), and in Chromium the retired cards were hidden by
+  default and shown with "Show EoL / retired" on, without page errors. Limitations: for 42 ConnectX-4
+  and ConnectX-5 cards HHHL is derived from the published low-profile board size. Three MCX614* cards
+  keep `PCIe card + Socket Direct` because their manual contradicts itself.
 - `network_equipment.xlsx` is updated for snapshot 2026-12-31 with the same six switches as
   `network_equipment.md`, on the Ethernet switches tab and in All products, and the Info date. The
   tabs, columns and formulas are unchanged. Validation: a cell-by-cell comparison with the previous
