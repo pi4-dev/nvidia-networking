@@ -11,6 +11,11 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2027-01-01 with the same 99 changed products as
+  `network_equipment.md`, on the category tabs and in All products, and the Info date. The tabs,
+  columns and formulas are unchanged. Validation: a cell-by-cell comparison with the previous file
+  shows only these changes. After a recalculation in LibreOffice, searching "hhhl" returned the
+  expected 126 products, without formula errors. Not tested in Excel.
 - `network_equipment.md` is updated for snapshot 2027-01-01. It still lists 439 products (248
   retired). 99 rows changed: form factor of 97 adapters (four of them also host interface), throughput
   of SN3420 and legacy OPN of MMS4X50-NM. The columns are unchanged, so the added port speeds are only
