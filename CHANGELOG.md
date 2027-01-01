@@ -11,6 +11,10 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2027-01-01. It still lists 439 products (248
+  retired). 99 rows changed: form factor of 97 adapters (four of them also host interface), throughput
+  of SN3420 and legacy OPN of MMS4X50-NM. The columns are unchanged, so the added port speeds are only
+  in the JSON and on the report page. Validation: only these rows and the snapshot date changed.
 - Inventory snapshot 2027-01-01, schema v11 unchanged (report
   `2027/01/nvidia_interconnects_2027-01-01.md`). Backfill of 117 product records from the manuals;
   nothing was added or removed, and no product part number or status changed. The form factor of 97
