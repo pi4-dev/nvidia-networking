@@ -11,6 +11,21 @@ on `main`.
 
 ### Changed
 
+- Inventory snapshot 2027-01-02, schema v11 unchanged (report
+  `2027/01/nvidia_interconnects_2027-01-02.md`). Backfill and corrections of 77 product records; no
+  product was added or removed, and no status changed. 44 legacy part numbers of six retired LinkX
+  cables (MFS1S00-HxxxE, MFS1S00-VxxxE, MFS1S50-H0xxE, MCP1600-C0xxEyyz, MCP1650-V0xxEyy,
+  MCP7H50-V0xxRyy) move to their own `no_longer_for_sale` records. Before, they were listed in
+  sibling products, 27 of them in the active MFS1S00-HxxxV and MCP1600-E0xxEyy. Six transceivers and
+  adapters get their missing legacy OPN, and MCP7Y70-H004/-H005 are removed because the MCP7Y70
+  manual does not list them. All published port speeds are listed for 59 BlueField cards, 48 of
+  which had no port compatibility entry, so the speed matrix now shows their lower speeds.
+  Validation: a JSON diff shows only these fields, the compatibility record count, the snapshot
+  dates and a note. 140 manual links and their subpages were read, and no ordering-table product OPN
+  is missing. `site/build.py` ran (429 catalog records), and in Chromium the sampled retired
+  products and the new note were hidden by default and shown with "Show EoL / retired" on, without
+  page errors. Limitations: retired LinkX records still have no reach, medium, connector or fabric
+  fields, and most ConnectX adapters list only the highest port speed.
 - `network_equipment.xlsx` is updated for snapshot 2027-01-01 with the same 99 changed products as
   `network_equipment.md`, on the category tabs and in All products, and the Info date. The tabs,
   columns and formulas are unchanged. Validation: a cell-by-cell comparison with the previous file
