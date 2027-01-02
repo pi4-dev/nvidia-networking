@@ -11,6 +11,10 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.md` is updated for snapshot 2027-01-02. It still lists 439 products (248
+  retired). The legacy OPN changed in 16 LinkX rows, 14 of them retired. The columns are unchanged,
+  so the added BlueField port speeds are only in the JSON and on the report page. Validation: only
+  these rows and the snapshot date changed.
 - Inventory snapshot 2027-01-02, schema v11 unchanged (report
   `2027/01/nvidia_interconnects_2027-01-02.md`). Backfill and corrections of 77 product records; no
   product was added or removed, and no status changed. 44 legacy part numbers of six retired LinkX
