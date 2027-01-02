@@ -11,6 +11,11 @@ on `main`.
 
 ### Changed
 
+- `network_equipment.xlsx` is updated for snapshot 2027-01-02 with the same 16 changed products as
+  `network_equipment.md`, on the LinkX tabs and in All products, and the Info date. The tabs,
+  columns and formulas are unchanged. Validation: a cell-by-cell comparison with the previous file
+  shows only these changes. After a recalculation in LibreOffice, searching "MFS1S00-H003E" and
+  "mcp1600-c0" each returned only the retired cable, without formula errors. Not tested in Excel.
 - `network_equipment.md` is updated for snapshot 2027-01-02. It still lists 439 products (248
   retired). The legacy OPN changed in 16 LinkX rows, 14 of them retired. The columns are unchanged,
   so the added BlueField port speeds are only in the JSON and on the report page. Validation: only
